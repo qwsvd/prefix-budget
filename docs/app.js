@@ -1,5 +1,44 @@
 const $ = (id) => document.getElementById(id),
   put = (id, v) => ($(id).textContent = v);
+Promise.all(
+  ["gpu.json", "gpu-tool.json"].map((path) =>
+    fetch(path).then((r) => r.json()),
+  ),
+)
+  .then((reports) => {
+    function showPhysical() {
+      const report = reports[Number($("physicalWork").value)];
+      put(
+        "gpuMeta",
+        report.device +
+          " · Qwen2.5-0.5B · " +
+          report.input_tokens.toLocaleString("en-US") +
+          " synthetic tokens · " +
+          report.capacity +
+          " blocks",
+      );
+      $("gpuRows").replaceChildren();
+      for (const [mode, runs] of Object.entries(report.runs)) {
+        const row = $("gpuRows").insertRow();
+        for (const value of [
+          names[mode] || "Disabled",
+          runs[0].reused,
+          report.median_ms[mode].toFixed(1),
+          (
+            Math.max(...runs.map((x) => x.peak_allocated_bytes)) /
+            2 ** 20
+          ).toFixed(1),
+        ])
+          row.insertCell().textContent = value;
+      }
+    }
+    $("physicalWork").onchange = showPhysical;
+    showPhysical();
+    $("physical").hidden = false;
+  })
+  .catch(() => {
+    $("physical").hidden = true;
+  });
 const colors = { always: "#5269c5", second: "#c96715", learned: "#00826c" },
   names = {
     always: "Always admit",

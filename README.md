@@ -14,6 +14,17 @@ The [C++17 cache engine](docs/native.md) supports shared readers, explicit relea
 
 For the 2,048-block learned tool workload with immediate publication, native replay processed 1.90 million trace events/s with an instrumented P99 of 5.1 µs. Peak tracked cache metadata was 160.2 KiB. [Raw samples](docs/native.json) and the [planner](https://qwsvd.github.io/prefix-budget/) expose every configuration.
 
+## Physical GPU check
+
+On an RTX 3060 Laptop GPU, the simplest repeat-aware rule had the lowest median in both tests. All next-token argmax checks matched uncached Qwen2.5-0.5B. The largest absolute logit difference was below 0.000222.
+
+| Sequential FP32 prefills | Disabled | Always | Second touch | Learned |
+|---|---:|---:|---:|---:|
+| 16 controlled sequences | 453.5 ms | 451.2 ms | **433.6 ms** | 439.1 ms |
+| 128 compressed tool prefixes | 4592.7 ms | 4490.6 ms | **4466.9 ms** | 4480.4 ms |
+
+The second workload preserves prefix equality using synthetic token IDs. Second touch and learned admission each reused 4,992 of 17,608 tokens. The median time difference between them was only 0.30%, with overlapping trial ranges. These four rotated trials give little reason to prefer the learned policy here. Timings include online scoring, copying and CUDA synchronization. [GPU protocol and reproduction](docs/gpu.md) · [Per-request timings](docs/gpu-tool.json)
+
 ## The result changes with the budget
 
 Simulated reusable input tokens as a percentage of **all input tokens**, cold start, immediate publication. Higher is better. Each trace uses 512-token blocks. All policies use the same prefix-preserving leaf LRU eviction.

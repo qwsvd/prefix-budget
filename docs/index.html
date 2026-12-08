@@ -277,6 +277,39 @@
           accept=".json"
       /></label>
     </section>
+    <section id="physical" hidden>
+      <div class="row">
+        <h2>Physical GPU measurements</h2>
+        <label
+          >Separate tensor experiment<select id="physicalWork">
+            <option value="1">128 compressed tool prefixes</option>
+            <option value="0">16 controlled sequences</option>
+          </select></label
+        >
+      </div>
+      <p id="gpuMeta"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Admission</th>
+              <th>Reused tokens</th>
+              <th>Median run (ms)</th>
+              <th>Peak allocated (MiB)</th>
+            </tr>
+          </thead>
+          <tbody id="gpuRows"></tbody>
+        </table>
+      </div>
+      <p>
+        Four rotated trials with synthetic token IDs and synchronized
+        per-request GPU execution. These measurements stay fixed when you change
+        the replay controls.
+        <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/gpu.md"
+          >Method and limits</a
+        >
+      </p>
+    </section>
     <a href="report.json">Replay data</a> ·
     <a href="model.json">Learned weights</a> ·
     <a href="micro.json">CPU tensor check</a> ·
