@@ -13,6 +13,7 @@ from pathlib import Path
 import torch
 from tokenizers import Tokenizer
 
+from .batch import QueueExpired
 from .bridge import Index
 from .fetch import HASH, valid
 from .qwen import Qwen
@@ -169,10 +170,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(
                     400, "Expected prompt and max_tokens within context"
                 )
-            self.send_response(200)
-            self.send_header("Content-Type", "application/x-ndjson")
-            self.end_headers()
-            engine.stream(ids, count, self.send_event)
+            started = False
+
+            def send(event):
+                nonlocal started
+                if not started:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/x-ndjson")
+                    self.end_headers()
+                    started = True
+                self.send_event(event)
+
+            try:
+                engine.stream(ids, count, send)
+            except QueueExpired:
+                self.send_response(503)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Retry-After", "1")
+                self.end_headers()
+                self.wfile.write(b'{"error":"queue_timeout"}')
         except (ConnectionError, TimeoutError):
             pass
         finally:
@@ -213,7 +229,15 @@ def main():
         action="store_true",
         help="Experimental CUDA page staging and parallel value reduction",
     )
+    p.add_argument(
+        "--queue-ms",
+        type=int,
+        default=0,
+        help="Maximum wait for a batch slot in ms (0 disables expiry)",
+    )
     a = p.parse_args()
+    if a.queue_ms < 0 or (a.queue_ms and not a.batch_size):
+        p.error("--queue-ms needs a nonnegative budget and batching when enabled")
     if a.parallel_attention and not a.paged:
         p.error("--parallel-attention requires --paged")
     if a.paged and (not a.batch_size or a.device != "cuda"):
@@ -224,7 +248,7 @@ def main():
     if a.prefill_chunk < 0 or (a.prefill_chunk and not a.batch_size):
         p.error("Use a nonnegative chunk with --batch-size")
     scheduler = (
-        Scheduler(engine, a.batch_size, a.prefill_chunk, a.paged)
+        Scheduler(engine, a.batch_size, a.prefill_chunk, a.paged, a.queue_ms)
         if a.batch_size
         else None
     )

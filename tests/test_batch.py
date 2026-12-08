@@ -104,3 +104,81 @@ class Batch(unittest.TestCase):
                     job.position += 1
                     job.token = token
                 jobs.reverse()
+
+
+@unittest.skipUnless(importlib.util.find_spec("torch"), "optional tensor dependencies")
+class QueueBudget(unittest.TestCase):
+    def test_timeout_removes_work_and_admitted_request_can_finish(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from micro.batch import QueueExpired, Scheduler
+
+        entered, release = threading.Event(), threading.Event()
+        seen = []
+
+        def prefill(ids, *args):
+            seen.append(ids)
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test stalled")
+            return 7, 0
+
+        engine = SimpleNamespace(
+            tokenizer=None,
+            slots=None,
+            model=None,
+            lock=threading.Lock(),
+            prefill=prefill,
+        )
+        with patch("micro.batch.Decoder"):
+            scheduler = Scheduler(engine, 1, queue_ms=40)
+        events = []
+        try:
+            with ThreadPoolExecutor(1) as pool:
+                first = pool.submit(scheduler.stream, [1], 1, events.append)
+                try:
+                    self.assertTrue(entered.wait(3))
+                    with self.assertRaises(QueueExpired):
+                        scheduler.stream([2], 1, events.append)
+                    self.assertFalse(scheduler.pending)
+                finally:
+                    release.set()
+                first.result(timeout=3)
+            scheduler.stream([3], 1, events.append)
+        finally:
+            scheduler.close()
+        self.assertEqual(seen, [[1], [3]])
+        self.assertEqual([e.get("token") for e in events], [7, None, 7, None])
+
+    def test_reject_negative_budget(self):
+        from micro.batch import Scheduler
+
+        with self.assertRaises(ValueError):
+            Scheduler(None, 1, queue_ms=-1)
+
+
+class OverloadArchive(unittest.TestCase):
+    def test_account_for_every_arrival(self):
+        report = json.loads(Path("docs/overload.json").read_text())
+        for budget, trials in report["runs"].items():
+            self.assertEqual(len(trials), 4)
+            first = []
+            for trial in trials:
+                self.assertEqual(len(trial), 24)
+                for i, row in enumerate(trial):
+                    if row["status"] == 503:
+                        self.assertNotEqual(budget, "0")
+                        continue
+                    self.assertEqual(row["status"], 200)
+                    self.assertEqual(row["tokens"], report["reference"][i % 8])
+                    first.append(row["arrival_ms"][0])
+            summary = report["summary"][budget]
+            self.assertEqual(summary["offered"], 96)
+            self.assertEqual(summary["completed"], len(first))
+            self.assertEqual(summary["rejected"], 96 - len(first))
+            self.assertEqual(
+                summary["first_within_400_ms"], sum(t <= 400 for t in first)
+            )

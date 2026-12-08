@@ -3,7 +3,7 @@
 import queue
 import threading
 import time
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
 
 import torch
@@ -107,6 +107,7 @@ class Job:
     token: int = 0
     hits: int = 0
     waited: float = 0
+    expired: bool = False
 
     def emit(self, token):
         self.token = token
@@ -125,8 +126,15 @@ class Job:
         return True
 
 
+class QueueExpired(Exception):
+    """The request left the queue before receiving a decode slot."""
+
+
 class Scheduler:
-    def __init__(self, engine, size, chunk=0, paged=False):
+    def __init__(self, engine, size, chunk=0, paged=False, queue_ms=0):
+        if queue_ms < 0:
+            raise ValueError("negative queue budget")
+        self.queue_ms = queue_ms
         if chunk < 0:
             raise ValueError("negative chunk")
         self.chunk = chunk
@@ -137,9 +145,9 @@ class Scheduler:
         self.tokenizer, self.slots = engine.tokenizer, engine.slots
         self.decoder = Decoder(engine.model, size, paged)
         self.free = list(range(size))
-        self.pending = queue.Queue()
+        self.pending = OrderedDict()
         self.histogram = Counter()
-        self.guard = threading.Lock()
+        self.guard = threading.Condition()
         self.closed = False
         self.thread = threading.Thread(target=self.worker, daemon=True)
         self.thread.start()
@@ -147,7 +155,7 @@ class Scheduler:
     def close(self):
         with self.guard:
             self.closed = True
-            self.pending.put(None)
+            self.guard.notify_all()
         self.thread.join()
 
     def stream(self, ids, count, send):
@@ -155,7 +163,19 @@ class Scheduler:
         with self.guard:
             if self.closed:
                 raise RuntimeError("scheduler closed")
-            self.pending.put(job)
+            key = id(job)
+            self.pending[key] = job
+            self.guard.notify_all()
+            # Removal and admission share one lock. A timed-out caller can
+            # never race the worker into processing a rejected request.
+            while self.queue_ms and key in self.pending:
+                remaining = self.queue_ms / 1000 - (time.perf_counter() - job.submitted)
+                if remaining <= 0:
+                    del self.pending[key]
+                    raise QueueExpired()
+                self.guard.wait(remaining)
+            if job.expired:
+                raise QueueExpired()
         try:
             while True:
                 event = job.events.get()
@@ -205,13 +225,21 @@ class Scheduler:
             while active or not stopping:
                 # Admit at most one prefill between decode steps to bound interference.
                 if self.free and not stopping:
-                    try:
-                        job = self.pending.get(block=not active)
-                    except queue.Empty:
-                        job = False
-                    if job is None:
-                        stopping = True
-                    elif job and not job.cancelled.is_set():
+                    with self.guard:
+                        if not active:
+                            self.guard.wait_for(lambda: self.pending or self.closed)
+                        job = None
+                        while self.pending:
+                            _, candidate = self.pending.popitem(last=False)
+                            self.guard.notify_all()
+                            age = (time.perf_counter() - candidate.submitted) * 1000
+                            if self.queue_ms and age >= self.queue_ms:
+                                candidate.expired = True
+                                continue
+                            job = candidate
+                            break
+                        stopping = self.closed and not self.pending
+                    if job and not job.cancelled.is_set():
                         job.slot = self.free.pop()
                         active.append(job)
                         with self.engine.lock:
@@ -237,10 +265,9 @@ class Scheduler:
         except Exception as error:  # noqa: BLE001 - propagate worker failures to every waiting reader
             with self.guard:
                 self.closed = True
-                while not self.pending.empty():
-                    job = self.pending.get_nowait()
-                    if job is not None:
-                        active.append(job)
+                active.extend(self.pending.values())
+                self.pending.clear()
+                self.guard.notify_all()
             for job in active:
                 if job.slot >= 0:
                     self.recycle(job.slot)

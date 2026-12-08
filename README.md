@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Serving under overload
+
+With 96 requests arriving on a fixed schedule, a 200 ms queue budget increased the number receiving a first token within 400 ms from **48 to 68**. It rejected 28 requests. At a 600 ms target, waiting won **78 to 68**. Queue expiry is optional and disabled by default. [All arrivals, latency targets and reproduction](docs/overload.md)
+
 ## Parallel paged attention
 
 On mixed-length requests, an optional CUDA kernel raised throughput from **57.33 to 59.63 tokens/s** (+4.0%) on one RTX 3060 Laptop GPU. All 64 measured outputs matched uncached decoding. The kernel stages page addresses and splits longer value scans across four warps. One short shape regressed slightly, so the original path remains the default. [Design, timings and reproduction](docs/parallel.md)
