@@ -51,6 +51,7 @@ public:
     Cache(const Cache&) = delete;
     Cache& operator=(const Cache&) = delete;
     std::size_t peak_bytes() const { return meter.peak; }
+    Path resident() const { return Path(order.begin(), order.end()); }
 
     std::size_t lookup(const Path& path) {
         std::size_t n = 0;

@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 project(prefix_replay LANGUAGES CXX)
+add_library(prefix_cache SHARED bridge.cpp)
+target_compile_features(prefix_cache PRIVATE cxx_std_17)
 add_executable(prefix-replay replay.cpp)
 target_compile_features(prefix-replay PRIVATE cxx_std_17)
 enable_testing()

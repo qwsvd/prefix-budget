@@ -8,6 +8,20 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Streaming service on an RTX 3060 Laptop GPU
+
+[Run the service](docs/service.md) · [Per-request timings and generated tokens](docs/service.json)
+
+The HTTP path connects the C++17 prefix index to physical Qwen KV tensors. Four loopback clients share one serialized GPU decoder. All 72 synthetic requests matched the corresponding uncached token sequence.
+
+| Policy | Requests/s | Median queue wait | Median first token | P95 first token |
+|---|---:|---:|---:|---:|
+| Disabled | 4.47 | 617 ms | 662 ms | 794 ms |
+| Always admit | 4.58 | 619 ms | 658 ms | 752 ms |
+| Second touch | 4.37 | 642 ms | 698 ms | 806 ms |
+
+Queueing dominated first-token latency in this short closed-loop run. Each policy has 24 observations. The small throughput differences warrant replication under a scheduler that can interleave requests.
+
 ## Native replay and request lifetimes
 
 The [C++17 cache engine](docs/native.md) supports shared readers, explicit release on cancellation and admission rejection under memory pressure. Across 144 configurations, all 1,440,384 per-request hit counts matched Python. The median of the 144 replay speed ratios was **4.18×** on one Windows laptop. This measures cache bookkeeping only. The physical tensor path uses Python separately.

@@ -1,0 +1,205 @@
+"""Loopback streaming server. Concurrent HTTP handlers share one serialized decoder."""
+
+import argparse
+import hashlib
+import json
+import struct
+import threading
+import time
+from collections import OrderedDict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import torch
+from tokenizers import Tokenizer
+
+from .bridge import Index
+from .fetch import HASH, valid
+from .qwen import Qwen
+
+BLOCK = 16
+CONTEXT = 1024
+
+
+def prefixes(ids):
+    # Keep a final forward position even for exactly aligned prompts.
+    digest = hashlib.sha256()
+    path = []
+    for end in range(BLOCK, len(ids), BLOCK):
+        digest.update(struct.pack("<16I", *ids[end - BLOCK : end]))
+        path.append(int.from_bytes(digest.digest()[:8], "little"))
+    if len(set(path)) != len(path):
+        raise ValueError("prefix collision")
+    return path
+
+
+class Engine:
+    def __init__(self, weights, library, device, capacity, policy):
+        if not all(valid(weights / k, v) for k, v in HASH.items()):
+            raise ValueError("Verify model files with python -m micro.fetch")
+        self.tokenizer = Tokenizer.from_file(str(weights / "tokenizer.json"))
+        self.model = Qwen(weights, CONTEXT, device=device)
+        self.library, self.capacity = library, capacity
+        self.lock = threading.Lock()
+        self.slots = threading.BoundedSemaphore(16)
+        self.index = None
+        self.reset(policy)
+
+    def reset(self, policy):
+        with self.lock:
+            if self.index:
+                self.index.close()
+            self.index = Index(self.library, self.capacity)
+            self.policy = policy
+            self.blocks = {}
+            self.history = OrderedDict()
+
+    def admission(self, path):
+        if self.policy == "none":
+            return []
+        if self.policy == "always":
+            return path
+        limit = len(path)
+        for i, key in enumerate(path):
+            if key not in self.history:
+                limit = min(i, limit)
+            self.history[key] = None
+            self.history.move_to_end(key)
+            if len(self.history) > 65536:
+                self.history.popitem(last=False)
+        return path[:limit]
+
+    def prefill(self, ids):
+        path = prefixes(ids) if self.policy != "none" else []
+        admitted = self.admission(path)
+        matched = self.index.acquire(1, path)
+        try:
+            for i, key in enumerate(path[:matched]):
+                original, tensor = self.blocks[key]
+                if original != ids[: (i + 1) * BLOCK]:
+                    raise ValueError("prefix collision")
+                self.model.cache[:, :, :, i * BLOCK : (i + 1) * BLOCK].copy_(tensor)
+            self.model.pos = matched * BLOCK
+            token = self.model.predict(ids[self.model.pos :], last=True)[0]
+        finally:
+            self.index.release(1)
+        live = self.index.publish(admitted)
+        self.blocks = {k: v for k, v in self.blocks.items() if k in live}
+        for i, key in enumerate(admitted):
+            if key in live and key not in self.blocks:
+                end = (i + 1) * BLOCK
+                self.blocks[key] = (
+                    ids[:end],
+                    self.model.cache[:, :, :, end - BLOCK : end].clone(),
+                )
+        return token, matched * BLOCK
+
+    @torch.inference_mode()
+    def stream(self, ids, count, send):
+        start = time.perf_counter()
+        with self.lock:
+            waited = (time.perf_counter() - start) * 1000
+            try:
+                token, hits = self.prefill(ids)
+                for i in range(count):
+                    if i:
+                        token = self.model.predict([token], last=True)[0]
+                    send(
+                        {
+                            "token": token,
+                            "queue_ms": waited,
+                            "reused": hits,
+                            "input_tokens": len(ids),
+                        }
+                    )
+                    if token in (151643, 151645):
+                        break
+                send({"done": True})
+            except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                raise
+            except Exception:
+                # Discard both stores together after a failed publication or CUDA operation.
+                self.index.close()
+                self.index = Index(self.library, self.capacity)
+                self.blocks.clear()
+                self.history.clear()
+                raise
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_event(self, event):
+        self.wfile.write((json.dumps(event) + "\n").encode())
+        self.wfile.flush()
+
+    def do_POST(self):
+        if self.path != "/generate":
+            return self.send_error(404)
+        self.connection.settimeout(10)
+        engine = self.server.engine
+        if not engine.slots.acquire(blocking=False):
+            return self.send_error(503)
+        try:
+            try:
+                size = int(self.headers["Content-Length"])
+                if not 0 < size <= 32768:
+                    raise ValueError()
+                body = json.loads(self.rfile.read(size))
+                prompt = body["prompt"]
+                count = body.get("max_tokens", 16)
+                if (
+                    not isinstance(prompt, str)
+                    or type(count) != int
+                    or not 1 <= count <= 128
+                ):
+                    raise ValueError()
+                ids = engine.tokenizer.encode(prompt, add_special_tokens=False).ids
+                if not ids or len(ids) + count > CONTEXT:
+                    raise ValueError()
+            except (ValueError, TypeError, KeyError):
+                return self.send_error(
+                    400, "Expected prompt and max_tokens within context"
+                )
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.end_headers()
+            engine.stream(ids, count, self.send_event)
+        except (ConnectionError, TimeoutError):
+            pass
+        finally:
+            engine.slots.release()
+
+
+def server(engine, port):
+    http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    http.engine = engine
+    return http
+
+
+def parser():
+    p = argparse.ArgumentParser()
+    p.add_argument("--library", required=True)
+    p.add_argument("--weights", type=Path, default=Path(".weights"))
+    p.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
+    p.add_argument("--capacity", type=int, default=32)
+    return p
+
+
+def main():
+    p = parser()
+    p.add_argument("--policy", choices=["none", "always", "second"], default="second")
+    p.add_argument("--port", type=int, default=8765)
+    a = p.parse_args()
+    engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
+    with server(engine, a.port) as http:
+        print("Listening on", http.server_address, flush=True)
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()
