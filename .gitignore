@@ -1,0 +1,6 @@
+raw/
+__pycache__/
+.ruff_cache/
+.venv/
+local*.json
+.weights/

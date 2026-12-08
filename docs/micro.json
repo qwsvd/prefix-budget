@@ -1,0 +1,120 @@
+{
+  "torch": "2.14.1+cpu",
+  "threads": 4,
+  "block_tokens": 32,
+  "capacity": 6,
+  "requests": 16,
+  "input_tokens": 1552,
+  "runs": {
+    "none": [
+      {
+        "ms": 6255.054499999915,
+        "reused": 0,
+        "max_abs_error": 0.0,
+        "top1_matches": 16
+      },
+      {
+        "ms": 6054.594400000042,
+        "reused": 0,
+        "max_abs_error": 0.0,
+        "top1_matches": 16
+      },
+      {
+        "ms": 6117.165399999976,
+        "reused": 0,
+        "max_abs_error": 0.0,
+        "top1_matches": 16
+      },
+      {
+        "ms": 6061.649899999793,
+        "reused": 0,
+        "max_abs_error": 0.0,
+        "top1_matches": 16
+      }
+    ],
+    "always": [
+      {
+        "ms": 5193.980600000032,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5612.081400000079,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5220.071700000062,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5786.0404000002745,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      }
+    ],
+    "second": [
+      {
+        "ms": 4448.973999999907,
+        "reused": 576,
+        "max_abs_error": 1.9073486328125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 4423.835600000075,
+        "reused": 576,
+        "max_abs_error": 1.9073486328125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 4446.830899999895,
+        "reused": 576,
+        "max_abs_error": 1.9073486328125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5234.8509000003105,
+        "reused": 576,
+        "max_abs_error": 1.9073486328125e-05,
+        "top1_matches": 16
+      }
+    ],
+    "learned": [
+      {
+        "ms": 5187.397599999713,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5302.898899999946,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5358.886900000016,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      },
+      {
+        "ms": 5241.165100000217,
+        "reused": 288,
+        "max_abs_error": 2.002716064453125e-05,
+        "top1_matches": 16
+      }
+    ]
+  },
+  "median_ms": {
+    "none": 6089.407649999885,
+    "always": 5416.076550000071,
+    "second": 4447.902449999901,
+    "learned": 5272.032000000081
+  }
+}

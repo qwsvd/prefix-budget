@@ -1,0 +1,93 @@
+# Prefix Budget
+
+**Which prompt prefixes deserve scarce KV memory?** Replay production-derived request traces, train a small admission model, and test when a simple rule wins.
+
+[Interactive capacity planner](https://qwsvd.github.io/prefix-budget/) · [中文技术说明](docs/zh.md) · [Architecture and data](docs/design.md) · [Reproduce](#reproduce)
+
+[![Reproduce](https://github.com/qwsvd/prefix-budget/actions/workflows/check.yml/badge.svg)](https://github.com/qwsvd/prefix-budget/actions/workflows/check.yml)
+
+Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
+
+## The result changes with the budget
+
+Simulated reusable input tokens as a percentage of **all input tokens**, cold start, immediate publication. Higher is better. Each trace uses 512-token blocks. All policies use the same prefix-preserving leaf LRU eviction.
+
+| Evaluation workload | Blocks | Always admit | Second touch | Learned gate |
+|---|---:|---:|---:|---:|
+| Conversation, final 2,407 requests | 2,048 | 5.28% | 9.98% | **10.20%** |
+| Tool and agent, 23,608 requests | 64 | 28.94% | 32.86% | **33.62%** |
+| Tool and agent | 2,048 | 36.04% | 39.24% | **40.10%** |
+| Tool and agent | 8,192 | 46.31% | **46.51%** | 44.41% |
+| Synthetic control, 3,993 requests | 2,048 | 15.48% | **16.16%** | 16.10% |
+
+At 2,048 blocks on tool traffic, the learned gate gained about 4.06 percentage points over always admitting and 0.86 over second touch. At 8,192 blocks it lost to both. A fixed gate can discard useful prefixes when memory is plentiful. [All 144 replay configurations](docs/report.json) include 0 and 1,000 ms publication delays.
+
+**Would we have picked the winner in advance?** A separate retrospective [chronological audit](docs/audit.json) selects a policy on the first 11,804 tool requests at 2,048 blocks and carries each policy's state forward. On the remaining 11,804 requests the selected learned gate reached 41.27%, versus 40.38% for second touch and 37.28% for always admit. The audit was designed after inspecting aggregate results. Independent traffic is still needed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Timestamped block hashes] --> B[Parent-aware prefix IDs]
+  B --> C[Arrival history]
+  C --> D[Admission depth]
+  B --> E[Longest cached prefix]
+  D --> F[Delayed publication queue]
+  F --> G[Bounded leaf LRU]
+  G --> E
+  E --> H[Token hits and capacity curves]
+  I[Training-only future reuse labels] --> J[Logistic regression]
+  J --> D
+```
+
+The seven-coefficient model estimates reuse within 128 arrivals. It trains from zero on 170,272 labeled block occurrences. Its coefficients, optimization loss and validation sweep are [public](docs/model.json). A transparent model makes leakage and policy failures easier to inspect. No foundation model is trained here.
+
+## Does physical tensor reuse work?
+
+A separate [Qwen2.5-0.5B CPU experiment](docs/micro.json) copies actual per-layer KV tensors and checks next-token logits against full recomputation. It uses 16 controlled token sequences, 32-token blocks, six resident blocks, four rotated trials and FP32 on a Ryzen 7 6800H with four threads.
+
+| Policy | Reused tokens out of 1,552 | Median time for 16 prefills |
+|---|---:|---:|
+| Disabled | 0 | 6,089 ms |
+| Always | 288 | 5,416 ms |
+| Second touch | 576 | **4,448 ms** |
+| Learned | 288 | 5,272 ms |
+
+Every next-token argmax matched. Maximum absolute logit difference was below 0.000021. Timing includes tensor copies and model execution, with admission plans precomputed. These artificial inputs stress eviction and use a different block size from training. This check cannot establish production GPU latency, savings, or model quality.
+
+## Reproduce
+
+Python 3.11+ from the repository root. The core replay needs NumPy and no accelerator.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m cachelab.bench
+python -m cachelab.audit raw/toolagent.jsonl --out local-audit.json
+python -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open [the local planner](http://127.0.0.1:8000). The benchmark downloads three pinned FAST'25 traces, checks SHA-256, retrains and writes the report. CI repeats the sweep and checks the report against the committed results.
+
+For your own timestamp-ordered JSONL, use one shared, authorized cache namespace per file. Supply timestamp in integer milliseconds, input_length in tokens and hash_ids in 512-token units. Exclude raw prompts and separate incompatible model revisions, adapters and tenants. The tool assumes equivalent hashes are safe to reuse within a namespace.
+
+```sh
+python -m cachelab.bench --trace my.jsonl --blocks 128 512 2048 --delay 0 1000 --out local-report.json
+python -m cachelab.audit my.jsonl --blocks 2048 --delay 1000
+```
+
+Load local-report.json in the planner. File processing stays in your browser. Audit uses the frozen public model and ten contiguous evaluation windows.
+
+Optional physical check, about 1 GB of weights and several GB of RAM.
+
+```sh
+python -m pip install -r micro/requirements.txt
+python -m micro.fetch
+python -m micro.run
+```
+
+## Scope and provenance
+
+This is an offline capacity experiment. It omits active decode allocations, concurrent execution, network transfers, scheduler contention and production allocator overhead. No claim of beating GPT, Claude, vLLM or SGLang is supported by these measurements. The next decisive experiment is a paired GPU serving replay with matched model, hardware, arrival schedule and latency targets.
+
+Data comes from the [Mooncake FAST'25 release](https://github.com/kvcache-ai/Mooncake/tree/a2d8a51ebe3bbbd1cf405439054830a8097e6182/FAST25-release). Please credit the upstream authors and observe their terms. The optional tensor path adapts [earlier Qwen inference code](https://github.com/qwsvd/yuxin-decode/tree/cca69da/draftscope) and uses [Qwen weights](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct). Code is MIT licensed. Upstream data and weights remain separately governed. Development used AI coding assistance.

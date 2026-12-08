@@ -1,0 +1,110 @@
+{
+  "blocks": 2048,
+  "delay": 0,
+  "selection_requests": 11804,
+  "evaluation_requests": 11804,
+  "earlier": {
+    "always": 0.34896223154545164,
+    "second": 0.3818154527039667,
+    "learned": 0.39018665945583325
+  },
+  "chosen": "learned",
+  "later": {
+    "always": 0.37279816153495543,
+    "second": 0.40381481742750813,
+    "learned": 0.41273144997597633
+  },
+  "regret_pp": 0.0,
+  "windows": [
+    {
+      "requests": 1180,
+      "tokens": 9685025,
+      "hits": {
+        "always": 3826688,
+        "second": 3944448,
+        "learned": 3988992
+      }
+    },
+    {
+      "requests": 1180,
+      "tokens": 9750964,
+      "hits": {
+        "always": 3564032,
+        "second": 3820032,
+        "learned": 3987456
+      }
+    },
+    {
+      "requests": 1181,
+      "tokens": 9580553,
+      "hits": {
+        "always": 3580928,
+        "second": 3915776,
+        "learned": 4036096
+      }
+    },
+    {
+      "requests": 1180,
+      "tokens": 9470628,
+      "hits": {
+        "always": 3604992,
+        "second": 3882496,
+        "learned": 3975168
+      }
+    },
+    {
+      "requests": 1181,
+      "tokens": 9761683,
+      "hits": {
+        "always": 3723776,
+        "second": 4024320,
+        "learned": 4106752
+      }
+    },
+    {
+      "requests": 1180,
+      "tokens": 9584921,
+      "hits": {
+        "always": 3565056,
+        "second": 3983360,
+        "learned": 3921920
+      }
+    },
+    {
+      "requests": 1180,
+      "tokens": 10421353,
+      "hits": {
+        "always": 3628032,
+        "second": 4104704,
+        "learned": 4220416
+      }
+    },
+    {
+      "requests": 1181,
+      "tokens": 9977887,
+      "hits": {
+        "always": 3630080,
+        "second": 3832832,
+        "learned": 4057600
+      }
+    },
+    {
+      "requests": 1180,
+      "tokens": 9760370,
+      "hits": {
+        "always": 3628544,
+        "second": 3850752,
+        "learned": 3963904
+      }
+    },
+    {
+      "requests": 1181,
+      "tokens": 9564522,
+      "hits": {
+        "always": 3617280,
+        "second": 4036608,
+        "learned": 4006912
+      }
+    }
+  ]
+}

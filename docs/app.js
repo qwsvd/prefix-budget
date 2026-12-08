@@ -1,0 +1,171 @@
+const $ = (id) => document.getElementById(id),
+  put = (id, v) => ($(id).textContent = v);
+const colors = { always: "#5269c5", second: "#c96715", learned: "#00826c" },
+  names = {
+    always: "Always admit",
+    second: "Second touch",
+    learned: "Learned gate",
+  };
+const pct = (x) => (100 * x).toFixed(2) + "%",
+  fmt = (x) => x.toLocaleString("en-US");
+let data;
+function options(id, values, preferred, unit = "") {
+  let s = $(id);
+  s.replaceChildren(...values.map((v) => new Option(v + unit, v)));
+  if (values.includes(preferred)) s.value = preferred;
+}
+function load(d) {
+  if (!Object.values(d).every((x) => x.runs?.length))
+    throw Error("Expected a Prefix Budget report");
+  data = d;
+  options("work", Object.keys(d), "toolagent");
+  change();
+  $("main").hidden = false;
+  put("error", "");
+}
+function change() {
+  let r = data[$("work").value].runs;
+  options("delay", [...new Set(r.map((x) => x.delay))], 0, " ms");
+  options(
+    "cap",
+    [...new Set(r.map((x) => x.blocks))].sort((a, b) => a - b),
+    2048,
+    " blocks",
+  );
+  draw();
+}
+function draw() {
+  let name = $("work").value,
+    d = data[name],
+    cap = +$("cap").value,
+    delay = +$("delay").value,
+    bytes = +$("bytes").value,
+    goal = +$("goal").value / 100;
+  if (bytes < 1 || bytes > 1e8 || goal < 0 || goal > 1) {
+    put("error", "Check the memory and target ranges.");
+    return;
+  }
+  put("error", "");
+  let r = d.runs.filter((x) => x.delay === delay),
+    caps = [...new Set(r.map((x) => x.blocks))].sort((a, b) => a - b),
+    at = r
+      .filter((x) => x.blocks === cap)
+      .sort((a, b) => b.hit_fraction - a.hit_fraction);
+  let mem = (c) => ((c * 512 * bytes) / 2 ** 30).toFixed(2) + " GiB";
+  put(
+    "source",
+    {
+      conversation: "Final 20% of the conversation trace",
+      toolagent: "Held-out tool and agent trace",
+      synthetic: "Synthetic control",
+      custom: "Local trace",
+    }[name] +
+      " · " +
+      fmt(d.requests) +
+      " requests · " +
+      fmt(d.tokens) +
+      " input tokens",
+  );
+  put("mem", mem(cap));
+  put("best", pct(at[0].hit_fraction));
+  put("ceiling", pct(at[0].unlimited));
+  $("rows").innerHTML = at
+    .map(
+      (x) =>
+        "<tr><td>" +
+        names[x.policy] +
+        "</td><td>" +
+        pct(x.hit_fraction) +
+        "</td><td>" +
+        fmt(x.hit_tokens) +
+        "</td><td>" +
+        fmt(x.evictions) +
+        "</td></tr>",
+    )
+    .join("");
+  let top = Math.max(
+      0.05,
+      Math.ceil(Math.max(...r.map((x) => x.hit_fraction)) * 20) / 20,
+    ),
+    X = (c) =>
+      caps.length === 1
+        ? 430
+        : 65 + (760 * caps.indexOf(c)) / (caps.length - 1),
+    Y = (v) => 290 - (255 * v) / top;
+  let svg =
+    '<svg viewBox="0 0 880 345" role="img" aria-label="Token hit rate by cache capacity"><rect x="' +
+    (X(cap) - 21) +
+    '" y="20" width="42" height="280" fill="#edf2ed"/>';
+  for (let j = 0; j <= 5; j++) {
+    let v = (top * j) / 5,
+      y = Y(v);
+    svg +=
+      '<path d="M55 ' +
+      y +
+      'H850" stroke="#dae2dd"/><text x="46" y="' +
+      (y + 5) +
+      '" text-anchor="end">' +
+      Math.round(100 * v) +
+      "%</text>";
+  }
+  for (let c of caps)
+    svg +=
+      '<text x="' +
+      X(c) +
+      '" y="322" text-anchor="middle">' +
+      Number(c) +
+      "</text>";
+  let plans = [];
+  $("legend").innerHTML = "";
+  for (let k of Object.keys(colors)) {
+    let points = r
+        .filter((x) => x.policy === k)
+        .sort((a, b) => a.blocks - b.blocks),
+      color = colors[k],
+      winner = points.find((x) => x.hit_fraction >= goal);
+    plans.push(
+      names[k] +
+        " — " +
+        (winner
+          ? fmt(winner.blocks) + " blocks (" + mem(winner.blocks) + ")"
+          : "target not reached"),
+    );
+    $("legend").innerHTML +=
+      '<span><i style="background:' + color + '"></i>' + names[k] + "</span>";
+    svg +=
+      '<polyline fill="none" stroke="' +
+      color +
+      '" stroke-width="3" points="' +
+      points.map((x) => X(x.blocks) + "," + Y(x.hit_fraction)).join(" ") +
+      '"/>';
+    for (let x of points)
+      svg +=
+        '<circle cx="' +
+        X(x.blocks) +
+        '" cy="' +
+        Y(x.hit_fraction) +
+        '" r="5" fill="' +
+        color +
+        '"><title>' +
+        names[k] +
+        " " +
+        pct(x.hit_fraction) +
+        "</title></circle>";
+  }
+  $("chart").innerHTML = svg + "</svg>";
+  put("plan", plans.join("\n"));
+  $("plan").style.whiteSpace = "pre-line";
+}
+$("work").onchange = change;
+for (let id of ["delay", "cap", "bytes", "goal"]) $(id).oninput = draw;
+$("file").onchange = async (e) => {
+  try {
+    load(JSON.parse(await e.target.files[0].text()));
+  } catch (err) {
+    put("error", err.message);
+  }
+};
+fetch("report.json")
+  .then((r) => r.json())
+  .then(load)
+  .catch((e) => put("error", e.message));

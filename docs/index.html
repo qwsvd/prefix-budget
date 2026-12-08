@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prefix Budget · KV capacity planner</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1160px;
+        padding: 0 5% 50px;
+        background: #f6f7f3;
+        color: #172b31;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #cbd4cc;
+      }
+      a {
+        color: #086958;
+        text-underline-offset: 4px;
+      }
+      h1 {
+        font-size: clamp(33px, 5.5vw, 64px);
+        letter-spacing: -0.055em;
+        line-height: 1.05;
+        margin: 15px 0;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 14px;
+      }
+      small,
+      p,
+      label {
+        color: #465e64;
+      }
+      small {
+        letter-spacing: 0.07em;
+      }
+      section {
+        background: white;
+        border: 1px solid #d6ded6;
+        border-radius: 14px;
+        padding: 22px;
+        margin: 20px 0;
+      }
+      select,
+      input {
+        font: inherit;
+        max-width: 100%;
+        padding: 7px;
+        border: 1px solid #acbdb7;
+        border-radius: 6px;
+        background: white;
+        color: #183231;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+      }
+      input[type="number"] {
+        width: 115px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 25px 0;
+      }
+      .metrics div {
+        padding: 15px;
+        background: #e6efea;
+        border-radius: 10px;
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(22px, 3vw, 34px);
+        font-variant-numeric: tabular-nums;
+      }
+      svg {
+        width: 100%;
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        border-bottom: 1px solid #e2e8e4;
+        padding: 12px 4px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        margin-right: 7px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      #chart {
+        min-width: 550px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      #error {
+        color: #a52e24;
+      }
+      @media (max-width: 600px) {
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+        .metrics div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        section {
+          padding: 14px;
+        }
+        td,
+        th {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>▥ &nbsp; PREFIX BUDGET</strong
+      ><a href="https://github.com/qwsvd/prefix-budget"
+        >Code &amp; methodology ↗</a
+      >
+    </header>
+    <p style="margin-top: 40px">
+      <small>LLM SERVING &nbsp; / &nbsp; TRACE REPLAY</small>
+    </p>
+    <h1>How much KV cache is enough?</h1>
+    <p>
+      Compare three admission policies on the same request stream. Change the
+      memory budget and watch the ranking change.
+    </p>
+    <p id="error" role="alert"></p>
+    <main hidden id="main">
+      <section>
+        <div class="row">
+          <label>Workload<select id="work"></select></label
+          ><label>Publication delay<select id="delay"></select></label
+          ><label>Cache capacity<select id="cap"></select></label
+          ><label
+            >KV bytes per token<input
+              id="bytes"
+              type="number"
+              min="1"
+              max="100000000"
+              value="131072"
+          /></label>
+        </div>
+        <p id="source"></p>
+        <div class="metrics">
+          <div>KV payload<b id="mem"></b></div>
+          <div>Best replay hit rate<b id="best"></b></div>
+          <div>Unlimited cache<b id="ceiling"></b></div>
+        </div>
+        <h2>Reusable input tokens (%)</h2>
+        <div id="legend" class="row"></div>
+        <div class="scroll"><div id="chart"></div></div>
+        <p>
+          Each point is a separate cold replay. The horizontal axis lists tested
+          capacities in blocks. One block holds 512 tokens.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Admission</th>
+                <th>Token hit rate</th>
+                <th>Reused tokens</th>
+                <th>Evictions</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <div class="row">
+          <h2>Smallest tested budget for a target</h2>
+          <label
+            >Target hit rate (%)<input
+              type="number"
+              min="0"
+              max="100"
+              value="40"
+              step=".1"
+              id="goal"
+          /></label>
+        </div>
+        <p id="plan"></p>
+        <details>
+          <summary>Memory assumptions</summary>
+          <p>
+            For conventional attention, KV bytes per token = 2 × layers × KV
+            heads × head dimension × bytes per element. The editable default
+            assumes 32 layers, 8 KV heads, dimension 128 and two-byte elements.
+            This is an illustrative layout. It excludes weights, allocator
+            overhead, activations and active decode state. Changing it rescales
+            memory only.
+          </p>
+        </details>
+      </section>
+      <p>
+        These are simulated prefix hits. They cannot establish GPU speed,
+        latency or cost savings. The best policy shown is selected
+        retrospectively.
+      </p>
+    </main>
+    <section>
+      <label
+        >Load your own replay report (JSON, processed locally)<input
+          type="file"
+          id="file"
+          accept=".json"
+      /></label>
+    </section>
+    <a href="report.json">Replay data</a> ·
+    <a href="model.json">Learned weights</a> ·
+    <a href="micro.json">CPU tensor check</a> ·
+    <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/zh.md"
+      >中文技术说明</a
+    >
+    <script src="app.js"></script>
+  </body>
+</html>

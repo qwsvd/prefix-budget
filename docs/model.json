@@ -1,0 +1,86 @@
+{
+  "features": [
+    "bias",
+    "log_count",
+    "log_gap",
+    "log_depth",
+    "relative_depth",
+    "log_length",
+    "parent_log_count"
+  ],
+  "weights": [
+    -0.31940281244841967,
+    0.8087450833615336,
+    -0.3551712562567326,
+    -0.0780835795234485,
+    0.09609408302564984,
+    -0.2478288175327678,
+    -0.06824866523830804
+  ],
+  "examples": 170272,
+  "positive": 11902,
+  "loss": [
+    0.6931471805599453,
+    0.19638063833088762,
+    0.13313727205395312,
+    0.1190487139915646,
+    0.11697901421378146,
+    0.11685518476768125,
+    0.1168535811705797,
+    0.11685358052566494,
+    0.1168535805256648
+  ],
+  "horizon": 128,
+  "history": 65536,
+  "validation": [
+    {
+      "threshold": 0,
+      "hits_sum": 2859008
+    },
+    {
+      "threshold": 0.01,
+      "hits_sum": 3500032
+    },
+    {
+      "threshold": 0.025,
+      "hits_sum": 4128768
+    },
+    {
+      "threshold": 0.05,
+      "hits_sum": 3989504
+    },
+    {
+      "threshold": 0.1,
+      "hits_sum": 2785280
+    },
+    {
+      "threshold": 0.2,
+      "hits_sum": 2461696
+    },
+    {
+      "threshold": 0.35,
+      "hits_sum": 2460672
+    },
+    {
+      "threshold": 0.5,
+      "hits_sum": 2459648
+    },
+    {
+      "threshold": 0.7,
+      "hits_sum": 2456576
+    },
+    {
+      "threshold": 0.9,
+      "hits_sum": 2422784
+    }
+  ],
+  "threshold": 0.025,
+  "revision": "a2d8a51ebe3bbbd1cf405439054830a8097e6182",
+  "sha256": {
+    "conversation": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df",
+    "synthetic": "bd070915a98fc0ed264d7cfef2ce746002eb3076a695ec31ba2674c0111ec131",
+    "toolagent": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71"
+  },
+  "train_requests": 7218,
+  "validation_requests": 2406
+}
