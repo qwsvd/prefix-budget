@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Parallel paged attention
+
+On mixed-length requests, an optional CUDA kernel raised throughput from **57.33 to 59.63 tokens/s** (+4.0%) on one RTX 3060 Laptop GPU. All 64 measured outputs matched uncached decoding. The kernel stages page addresses and splits longer value scans across four warps. One short shape regressed slightly, so the original path remains the default. [Design, timings and reproduction](docs/parallel.md)
+
 ## Independent Transformers comparison
 
 All 128 HTTP responses matched the token IDs produced by Hugging Face Transformers 4.57.6. Four clients used the same FP32 Qwen weights, tokenizer and HTTP handler on one RTX 3060 Laptop GPU.
