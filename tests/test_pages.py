@@ -4,6 +4,26 @@ from pathlib import Path
 
 
 class PageReports(unittest.TestCase):
+    def test_fusion(self):
+        import statistics
+
+        for name in ("fusion-short", "fusion-long"):
+            report = json.loads(Path("docs", name + ".json").read_text())
+            self.assertEqual(set(report["runs"]), {"separate", "fused"})
+            self.check_runs(report)
+        runs = json.loads(Path("docs/kernels.json").read_text())["runs"]
+        self.assertEqual(
+            {(r["batch"], r["length"]) for r in runs},
+            {(b, n) for b in (1, 4, 8) for n in (16, 128, 512, 1024)},
+        )
+        for row in runs:
+            samples = row["samples_us"]
+            self.assertAlmostEqual(
+                row["speedup"],
+                statistics.median(samples["separate"])
+                / statistics.median(samples["fused"]),
+            )
+
     def test_reuse_and_generation(self):
         for name in ("pages.json", "pages-long.json"):
             with self.subTest(report=name):

@@ -17,18 +17,24 @@ from .serve import Engine, parser, server
 
 def main():
     p = parser()
+    p.add_argument(
+        "--fusion",
+        action="store_true",
+        help="Compare separate KV copies with fused append",
+    )
     p.add_argument("--long", action="store_true", help="Extend every second prompt")
     p.add_argument("--out", type=Path, default=Path("local-pages.json"))
     a = p.parse_args()
     if a.device != "cuda":
         p.error("CUDA required")
     engine = Engine(a.weights, a.library, a.device, a.capacity, "none")
+    modes = ["separate", "fused"] if a.fusion else ["dense", "paged"]
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "capacity": a.capacity,
         "long": a.long,
-        "runs": {"dense": [], "paged": []},
+        "runs": {mode: [] for mode in modes},
     }
     budgets = [8, 4, 12, 6, 10, 5, 9, 7]
     items = [(i, text + " More detail." * (i % 4)) for i, text in enumerate(prompts())]
@@ -49,11 +55,13 @@ def main():
             reference = [send(item)["tokens"] for item in items]
             report["reference"] = reference
             for trial in range(4):
-                for mode in ["paged", "dense"] if trial % 2 else ["dense", "paged"]:
+                for mode in modes[::-1] if trial % 2 else modes:
                     engine.reset("always")
                     gc.collect()
                     torch.cuda.reset_peak_memory_stats()
-                    scheduler = Scheduler(engine, 4, paged=mode == "paged")
+                    scheduler = Scheduler(engine, 4, paged=mode != "dense")
+                    if scheduler.decoder.pages:
+                        scheduler.decoder.pages.fused = mode != "separate"
                     http.engine = scheduler
                     try:
                         start = time.perf_counter()

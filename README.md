@@ -8,6 +8,12 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Fusing KV writes into decode attention
+
+The paged CUDA path now appends the current key and value during attention. Across paired RTX 3060 HTTP trials, output throughput rose **6.9% on short prompts** and **4.8% on mixed lengths**. All 128 responses matched uncached generation. Short-prompt median first-token latency increased from 88.8 to 95.0 ms.
+
+The isolated GPU effect depends strongly on shape. Eight sequences at length 16 ran 3.68× faster for one layer's append and attention operation. One sequence at length 1,024 measured 0.99×. [Kernel design, full sweep and reproduction](docs/fusion.md)
+
 ## Paged KV storage with a CUDA attention kernel
 
 On an RTX 3060 Laptop GPU, the optional paged decoder used **19.875 MiB** of private decode KV versus **96 MiB** for four dense slots. Peak PyTorch allocation fell **3.75%** including model weights. Output throughput rose from **64.23 to 74.06 tokens/s** across four alternating HTTP trials. All 64 measured outputs matched uncached generation.

@@ -278,3 +278,14 @@ async function showPaging(){
   render();
 }
 showPaging().catch(()=>put("pageKV","Report unavailable"));
+
+fetch("kernels.json").then(response=>response.json()).then(({runs})=>{
+  for(const batch of [1,4,8]){
+    const row=$("kernelRows").insertRow();
+    row.insertCell().textContent=batch;
+    for(const length of [16,128,512,1024]){
+      const sample=runs.find(r=>r.batch===batch && r.length===length);
+      row.insertCell().textContent=sample.speedup.toFixed(2)+"×";
+    }
+  }
+}).catch(()=>put("kernelRows","GPU samples unavailable"));

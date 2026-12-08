@@ -71,17 +71,29 @@ class Kernel:
             )
         )
 
-    def __call__(self, q, table, positions, layer, groups):
+        self.append_function = Pointer()
+        check(
+            self.driver.cuModuleGetFunction(
+                c.byref(self.append_function), self.module, b"append_attention"
+            )
+        )
+
+    def __call__(self, q, table, positions, layer, groups, kv=None):
         q = q.contiguous()
         batch, heads, dim = q.shape
         out = torch.empty_like(q)
         args = [Pointer(x.data_ptr()) for x in (q, table, positions, out)]
         args.extend(c.c_int(x) for x in (layer, heads, groups, dim, table.shape[1]))
+        function = self.function
+        if kv is not None:
+            key, value = (t.contiguous() for t in kv)
+            args.extend([Pointer(key.data_ptr()), Pointer(value.data_ptr())])
+            function = self.append_function
         pointers = (Pointer * len(args))(*(c.addressof(x) for x in args))
         stream = Pointer(torch.cuda.current_stream().cuda_stream)
         check(
             self.driver.cuLaunchKernel(
-                self.function, batch * heads, 1, 1, 128, 1, 1, 0, stream, pointers, None
+                function, batch * heads, 1, 1, 128, 1, 1, 0, stream, pointers, None
             )
         )
         return out.unsqueeze(2)

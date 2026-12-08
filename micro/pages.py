@@ -24,6 +24,7 @@ class Pages:
         self.free = []
         self.allocated = 0
         self.reuses = 0
+        self.fused = True
 
     def ensure(self, slot, length):
         if not 1 <= length <= len(self.model.idx):
@@ -64,6 +65,10 @@ class Pages:
         ]
 
     def attention(self, layer, q, k, v):
+        if self.fused:
+            return self.kernel(
+                q, self.table, self.positions, layer, self.model.g, (k, v)
+            )
         for target, key, value in zip(self.destinations, k, v, strict=True):
             target[layer, 0].copy_(key)
             target[layer, 1].copy_(value)

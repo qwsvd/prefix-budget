@@ -43,7 +43,19 @@ def verify():
                 keys, values = torch.stack(
                     [x[layer, :, :, -1] for x in sources]
                 ).unbind(1)
+                # Poison the destination so a missing append cannot pass by reading old KV.
+                for destination in pool.destinations:
+                    destination[layer].fill_(float("nan"))
                 actual = pool.attention(layer, query, keys, values)
+                for destination, key, value in zip(
+                    pool.destinations, keys, values, strict=True
+                ):
+                    torch.testing.assert_close(
+                        destination[layer, 0], key, rtol=0, atol=0
+                    )
+                    torch.testing.assert_close(
+                        destination[layer, 1], value, rtol=0, atol=0
+                    )
                 expected = []
                 for q, data in zip(query, sources, strict=True):
                     k, v = data[layer].repeat_interleave(7, dim=1).unbind()

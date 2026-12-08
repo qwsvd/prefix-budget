@@ -288,6 +288,16 @@
       <p>Dense → paged. Memory figures use the highest allocation across four trials.</p>
       <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/paging.md">Dense and paged comparison</a> · <a id="pageRaw" href="pages.json">HTTP timings</a> · <a href="page-check.json">Numerical checks</a>
     </section>
+    <section>
+      <h2>Fused KV writes</h2>
+      <p>With paged storage held constant, combining KV writes with attention raised HTTP throughput by 6.9% on short prompts and 4.8% on mixed lengths.</p>
+      <details><summary>Single-layer GPU speed ratio by batch and context length</summary>
+        <div class="scroll"><table><thead><tr><th>Sequences</th><th>16 tokens</th><th>128</th><th>512</th><th>1,024</th></tr></thead>
+        <tbody id="kernelRows"></tbody></table></div>
+        <p>Separate time divided by fused time. Values above 1 favor fusion. CUDA graph timing excludes network and request scheduling.</p>
+      </details>
+      <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/fusion.md">Method and HTTP results</a> · <a href="kernels.json">GPU samples</a>
+    </section>
     <section id="chunkStudy" hidden>
       <div class="row">
         <h2>Streaming latency by prefill size</h2>
