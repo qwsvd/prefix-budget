@@ -289,3 +289,11 @@ fetch("kernels.json").then(response=>response.json()).then(({runs})=>{
     }
   }
 }).catch(()=>put("kernelRows","GPU samples unavailable"));
+
+fetch("reference.json").then(r=>r.json()).then(({summary})=>{
+  const labels={transformers:"Transformers serial",serial:"Prefix Budget serial",paged:"Paged continuous",paged_cache:"Paged with reuse"};
+  for(const [key,m] of Object.entries(summary)){
+    const row=$("referenceRows").insertRow();
+    for(const value of [labels[key],m.tokens_s.toFixed(2),m.ttft_p50_ms.toFixed(1)+" ms",m.gap_p95_ms.toFixed(1)+" ms"])row.insertCell().textContent=value;
+  }
+}).catch(()=>put("referenceRows","Report unavailable"));

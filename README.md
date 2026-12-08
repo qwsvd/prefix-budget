@@ -8,6 +8,19 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Independent Transformers comparison
+
+All 128 HTTP responses matched the token IDs produced by Hugging Face Transformers 4.57.6. Four clients used the same FP32 Qwen weights, tokenizer and HTTP handler on one RTX 3060 Laptop GPU.
+
+| Path | Output tokens/s | Median first token | P95 token gap |
+|---|---:|---:|---:|
+| Transformers serial | 33.61 | 677 ms | 29.6 ms |
+| Prefix Budget serial | 36.15 | 637 ms | 26.8 ms |
+| Paged continuous | 80.61 | 105 ms | 67.0 ms |
+| Paged continuous with prefix reuse | 85.34 | 94 ms | 65.3 ms |
+
+The serial comparison gives a 7.6% throughput difference. The larger gain includes continuous batching, and ongoing streams see longer gaps. The new external client accepts compatible vLLM and SGLang endpoints. Both external measurements remain pending. [Protocol and reproduction](docs/reference.md) · [Raw token IDs and timings](docs/reference.json)
+
 ## Fusing KV writes into decode attention
 
 The paged CUDA path now appends the current key and value during attention. Across paired RTX 3060 HTTP trials, output throughput rose **6.9% on short prompts** and **4.8% on mixed lengths**. All 128 responses matched uncached generation. Short-prompt median first-token latency increased from 88.8 to 95.0 ms.

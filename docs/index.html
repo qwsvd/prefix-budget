@@ -298,6 +298,13 @@
       </details>
       <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/fusion.md">Method and HTTP results</a> · <a href="kernels.json">GPU samples</a>
     </section>
+    <section>
+      <h2>Independent decoder comparison</h2>
+      <p>All 128 outputs matched Transformers token for token on one RTX 3060 Laptop GPU. Four clients shared the same HTTP handler.</p>
+      <div class="scroll"><table><thead><tr><th>Path</th><th>Tokens/s</th><th>Median first token</th><th>P95 gap</th></tr></thead>
+      <tbody id="referenceRows"></tbody></table></div>
+      <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/reference.md">Comparison protocol</a> · <a href="reference.json">Token IDs and timings</a>
+    </section>
     <section id="chunkStudy" hidden>
       <div class="row">
         <h2>Streaming latency by prefill size</h2>
