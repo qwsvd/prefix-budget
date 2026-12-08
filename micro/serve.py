@@ -69,7 +69,7 @@ class Engine:
                 self.history.popitem(last=False)
         return path[:limit]
 
-    def prefill(self, ids):
+    def prefill(self, ids, chunk=0, interleave=None):
         path = prefixes(ids) if self.policy != "none" else []
         admitted = self.admission(path)
         matched = self.index.acquire(1, path)
@@ -80,6 +80,13 @@ class Engine:
                     raise ValueError("prefix collision")
                 self.model.cache[:, :, :, i * BLOCK : (i + 1) * BLOCK].copy_(tensor)
             self.model.pos = matched * BLOCK
+            while (
+                chunk and len(ids) - self.model.pos > chunk and interleave is not None
+            ):
+                start = self.model.pos
+                self.model.forward(ids[start : start + chunk], cache_only=True)
+                if not interleave():
+                    break
             token = self.model.predict(ids[self.model.pos :], last=True)[0]
         finally:
             self.index.release(1)
@@ -192,13 +199,23 @@ def main():
     p.add_argument("--policy", choices=["none", "always", "second"], default="second")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument(
+        "--prefill-chunk",
+        type=int,
+        default=0,
+        help="Maximum prompt slice while other requests decode",
+    )
+    p.add_argument(
         "--batch-size", type=int, default=0, help="1..16 enables continuous decoding"
     )
     a = p.parse_args()
     engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
     from .batch import Scheduler
 
-    scheduler = Scheduler(engine, a.batch_size) if a.batch_size else None
+    if a.prefill_chunk < 0 or (a.prefill_chunk and not a.batch_size):
+        p.error("Use a nonnegative chunk with --batch-size")
+    scheduler = (
+        Scheduler(engine, a.batch_size, a.prefill_chunk) if a.batch_size else None
+    )
     with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)
         try:

@@ -114,7 +114,11 @@ class Job:
 
 
 class Scheduler:
-    def __init__(self, engine, size):
+    def __init__(self, engine, size, chunk=0):
+        if chunk < 0:
+            raise ValueError("negative chunk")
+        self.chunk = chunk
+        self.interruptions = 0
         if not 1 <= size <= 16:
             raise ValueError("batch size must be 1..16")
         self.engine = engine
@@ -151,9 +155,34 @@ class Scheduler:
         finally:
             job.cancelled.set()
 
+    def advance(self, active):
+        # Position zero belongs to the prompt currently being filled.
+        ready = []
+        for job in active.copy():
+            if not job.position:
+                continue
+            if job.cancelled.is_set():
+                active.remove(job)
+                self.free.append(job.slot)
+            else:
+                ready.append(job)
+        if ready:
+            self.histogram[len(ready)] += 1
+            for job, token in zip(ready, self.decoder.step(ready), strict=True):
+                job.position += 1
+                if not job.emit(token):
+                    active.remove(job)
+                    self.free.append(job.slot)
+        return any(job.position for job in active)
+
     @torch.inference_mode()
     def worker(self):
         active = []
+
+        def interleave():
+            self.interruptions += 1
+            return self.advance(active)
+
         stopping = False
         try:
             while active or not stopping:
@@ -170,7 +199,11 @@ class Scheduler:
                         active.append(job)
                         with self.engine.lock:
                             job.waited = (time.perf_counter() - job.submitted) * 1000
-                            token, job.hits = self.engine.prefill(job.ids)
+                            token, job.hits = self.engine.prefill(
+                                job.ids,
+                                self.chunk if len(active) > 1 else 0,
+                                interleave,
+                            )
                             job.position = len(job.ids)
                             self.decoder.storage[
                                 :, :, job.slot, :, : job.position
@@ -178,19 +211,7 @@ class Scheduler:
                         if not job.emit(token):
                             active.remove(job)
                             self.free.append(job.slot)
-                for job in active.copy():
-                    if job.cancelled.is_set():
-                        active.remove(job)
-                        self.free.append(job.slot)
-                if active:
-                    self.histogram[len(active)] += 1
-                    for job, token in zip(
-                        active.copy(), self.decoder.step(active), strict=True
-                    ):
-                        job.position += 1
-                        if not job.emit(token):
-                            active.remove(job)
-                            self.free.append(job.slot)
+                self.advance(active)
         except Exception as error:  # noqa: BLE001 - propagate worker failures to every waiting reader
             with self.guard:
                 self.closed = True

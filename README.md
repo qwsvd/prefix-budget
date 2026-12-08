@@ -8,6 +8,12 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## How much should a new prompt interrupt an active stream?
+
+On mixed-length prompts, 256-token prefill slices reduced the P95 gap between streamed tokens from **169.17 to 101.76 ms**. Throughput fell from 38.99 to 37.14 tokens/s and P95 first-token wait rose from 490 to 570 ms. Short prompts favored full prefill for throughput. All 256 measured responses matched uncached generation.
+
+[Compare four slice sizes](docs/chunks.md) · [Interactive results](https://qwsvd.github.io/prefix-budget/#chunkStudy)
+
 ## Continuous batching on an RTX 3060 Laptop GPU
 
 Four clients generated **58.40 tokens/s** with continuous decoding versus **28.14 tokens/s** with serialized execution. Median first-token latency fell from 823 to 116 ms. P95 gaps between tokens increased from 42 to 85 ms. All 64 measured responses matched the uncached reference token for token.

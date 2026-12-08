@@ -33,7 +33,7 @@ class Qwen:
             raise ValueError("Invalid cache cursor")
         self.pos = n
 
-    def forward(self, ids, last=False):
+    def forward(self, ids, last=False, cache_only=False):
         start, end = self.pos, self.pos + len(ids)
         if not ids or end > len(self.idx):
             raise ValueError("Empty input or KV capacity exceeded")
@@ -84,6 +84,8 @@ class Qwen:
                 "mlp.down_proj",
             )
         self.pos = end
+        if cache_only:
+            return None
         x = norm(x[-1:] if last else x, "model.norm")
         return F.linear(x, w.get("lm_head.weight", w["model.embed_tokens.weight"]))
 

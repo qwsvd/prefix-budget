@@ -230,3 +230,35 @@ fetch("report.json")
   .then((r) => r.json())
   .then(load)
   .catch((e) => put("error", e.message));
+
+async function showChunkStudy() {
+  const reports = await Promise.all(
+    ["chunks.json", "chunks-long.json"].map(async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) throw Error(path);
+      return response.json();
+    }),
+  );
+  function render() {
+    const report = reports[Number($("chunkMix").value)];
+    $("chunkRows").replaceChildren();
+    for (const [size, metrics] of Object.entries(report.summary)) {
+      const row = $("chunkRows").insertRow();
+      row.insertCell().textContent = size === "0" ? "Full prompt" : size;
+      for (const value of [
+        metrics.tokens_s,
+        metrics.ttft_p95_ms,
+        metrics.gap_p95_ms,
+        metrics.total_p95_ms,
+      ]) {
+        row.insertCell().textContent = value.toFixed(1);
+      }
+    }
+  }
+  $("chunkMix").onchange = render;
+  render();
+  $("chunkStudy").hidden = false;
+}
+showChunkStudy().catch(() => {
+  $("chunkStudy").hidden = true;
+});

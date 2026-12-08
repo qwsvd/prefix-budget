@@ -33,16 +33,24 @@ def summarize(runs):
 def main():
     p = parser()
     p.add_argument("--out", type=Path, default=Path("local-batch.json"))
+    p.add_argument("--sweep", action="store_true")
+    p.add_argument("--long", action="store_true")
     a = p.parse_args()
     engine = Engine(a.weights, a.library, a.device, a.capacity, "none")
     scheduler = Scheduler(engine, 4)
     items = [(i, text + " More detail." * (i % 4)) for i, text in enumerate(prompts())]
+    if a.long:
+        items = [
+            (i, text + (" Additional context for the order." * 85 if i % 2 else ""))
+            for i, text in items
+        ]
     budgets = [8, 4, 12, 6, 10, 5, 9, 7]
-    modes = ["serial", "continuous"]
+    modes = ["0", "64", "128", "256"] if a.sweep else ["serial", "continuous"]
     report = {
         "device": torch.cuda.get_device_name() if a.device == "cuda" else "cpu",
         "torch": torch.__version__,
         "clients": 4,
+        "long": a.long,
         "capacity": a.capacity,
         "policy": "always",
         "budgets": budgets,
@@ -63,8 +71,15 @@ def main():
                 http.engine = scheduler
                 list(pool.map(send, items))
                 for trial in range(4):
-                    for mode in modes[:: 1 if trial % 2 == 0 else -1]:
+                    order = (
+                        modes[trial:] + modes[:trial]
+                        if a.sweep
+                        else modes[:: 1 if trial % 2 == 0 else -1]
+                    )
+                    for mode in order:
                         engine.reset("always")
+                        scheduler.chunk = int(mode) if a.sweep else 0
+                        scheduler.interruptions = 0
                         scheduler.histogram.clear()
                         http.engine = engine if mode == "serial" else scheduler
                         start = time.perf_counter()
@@ -80,6 +95,7 @@ def main():
                                 "seconds": seconds,
                                 "requests": rows,
                                 "batch_steps": histogram,
+                                "interruptions": scheduler.interruptions,
                             }
                         )
                         print(trial, mode, round(seconds, 3), histogram, flush=True)
