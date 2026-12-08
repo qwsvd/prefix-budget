@@ -8,7 +8,9 @@ const colors = { always: "#5269c5", second: "#c96715", learned: "#00826c" },
   };
 const pct = (x) => (100 * x).toFixed(2) + "%",
   fmt = (x) => x.toLocaleString("en-US");
-let data;
+let data,
+  nativeRuns = [],
+  local = false;
 function options(id, values, preferred, unit = "") {
   let s = $(id);
   s.replaceChildren(...values.map((v) => new Option(v + unit, v)));
@@ -155,16 +157,36 @@ function draw() {
   $("chart").innerHTML = svg + "</svg>";
   put("plan", plans.join("\n"));
   $("plan").style.whiteSpace = "pre-line";
+  const timings = nativeRuns.filter(
+    (x) => x.trace === name && x.blocks === cap && x.delay === delay,
+  );
+  $("native").hidden = local || timings.length !== 3;
+  $("nativeRows").innerHTML = timings
+    .map(
+      (x) =>
+        `<tr><td>${names[x.policy]}</td><td>${fmt(Math.round(x.requests_s))}</td><td>${x.speedup.toFixed(2)}×</td><td>${(x.p99_ns / 1000).toFixed(2)}</td><td>${(x.peak_bytes / 1024).toFixed(1)}</td></tr>`,
+    )
+    .join("");
 }
 $("work").onchange = change;
 for (let id of ["delay", "cap", "bytes", "goal"]) $(id).oninput = draw;
 $("file").onchange = async (e) => {
   try {
+    local = true;
     load(JSON.parse(await e.target.files[0].text()));
   } catch (err) {
     put("error", err.message);
   }
 };
+fetch("native.json")
+  .then((r) => r.json())
+  .then((d) => {
+    nativeRuns = d.runs;
+    if (data) draw();
+  })
+  .catch(() => {
+    $("native").hidden = true;
+  });
 fetch("report.json")
   .then((r) => r.json())
   .then(load)

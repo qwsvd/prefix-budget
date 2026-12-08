@@ -234,6 +234,35 @@
           </p>
         </details>
       </section>
+      <section id="native" hidden>
+        <h2>C++ replay performance</h2>
+        <p>
+          Single-threaded cache bookkeeping on a Ryzen 7 6800H. Parsing, policy
+          scoring and tensor execution are excluded. The speed ratio compares
+          the two replay implementations.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Admission</th>
+                <th>Requests/s</th>
+                <th>vs Python</th>
+                <th>P99 (µs)</th>
+                <th>Peak index (KiB)</th>
+              </tr>
+            </thead>
+            <tbody id="nativeRows"></tbody>
+          </table>
+        </div>
+        <p>
+          <a href="native.json">All measurements</a> ·
+          <a
+            href="https://github.com/qwsvd/prefix-budget/blob/main/docs/native.md"
+            >Timing and memory definitions</a
+          >
+        </p>
+      </section>
       <p>
         These are simulated prefix hits. They cannot establish GPU speed,
         latency or cost savings. The best policy shown is selected

@@ -8,6 +8,12 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Native replay and request lifetimes
+
+The [C++17 cache engine](docs/native.md) supports shared readers, explicit release on cancellation and admission rejection under memory pressure. Across 144 configurations, all 1,440,384 per-request hit counts matched Python. The median of the 144 replay speed ratios was **4.18×** on one Windows laptop. This measures cache bookkeeping only. The physical tensor path uses Python separately.
+
+For the 2,048-block learned tool workload with immediate publication, native replay processed 1.90 million trace events/s with an instrumented P99 of 5.1 µs. Peak tracked cache metadata was 160.2 KiB. [Raw samples](docs/native.json) and the [planner](https://qwsvd.github.io/prefix-budget/) expose every configuration.
+
 ## The result changes with the budget
 
 Simulated reusable input tokens as a percentage of **all input tokens**, cold start, immediate publication. Higher is better. Each trace uses 512-token blocks. All policies use the same prefix-preserving leaf LRU eviction.

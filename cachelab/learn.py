@@ -97,19 +97,46 @@ def fit(rows):
     }
 
 
-def score(rows, model):
+def iter_scores(rows, model):
     if model["features"] != NAMES:
         raise ValueError("Feature mismatch")
     w = model["weights"]
-    out = []
     for group in features(rows):
         probs = []
         for v in group:
             z = sum(a * b for a, b in zip(w, v))
             probs.append(1 / (1 + math.exp(-max(-60, min(60, z)))))
         second = next((i for i, v in enumerate(group) if not v[1]), len(group))
-        out.append((second, probs))
-    return out
+        yield second, probs
+
+
+def score(rows, model):
+    return list(iter_scores(rows, model))
+
+
+def online_widths(rows, model, policy):
+    if policy in ("none", "always"):
+        for row in rows:
+            yield len(row.path) if policy == "always" else 0
+    elif policy == "second":
+        history = OrderedDict()
+        for row in rows:
+            n = len(row.path)
+            for i, key in enumerate(row.path):
+                if key not in history:
+                    n = min(n, i)
+                history[key] = None
+                history.move_to_end(key)
+                if len(history) > HISTORY:
+                    history.popitem(last=False)
+            yield n
+    elif policy == "learned":
+        for _, probs in iter_scores(rows, model):
+            yield next(
+                (i for i, s in enumerate(probs) if s < model["threshold"]), len(probs)
+            )
+    else:
+        raise ValueError(policy)
 
 
 def widths(scores, policy, threshold=0.5):

@@ -1,0 +1,4183 @@
+{
+  "system": "Windows",
+  "python": "3.14.3",
+  "comparisons": 1440384,
+  "runs": [
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1231872,
+      "python_ns": [
+        14138400,
+        14640700,
+        14456500,
+        14409800,
+        14647900
+      ],
+      "speedup": 3.3768979210464845,
+      "requests_s": 562251.8103246905,
+      "evictions": 43171,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 1100,
+      "p99_ns": 6500,
+      "elapsed_ns": [
+        4336700,
+        4297400,
+        4281000,
+        4272900,
+        4270100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1231872,
+      "python_ns": [
+        16098700,
+        16179300,
+        16014100,
+        16221900,
+        16014500
+      ],
+      "speedup": 3.2056990382126287,
+      "requests_s": 479300.66309564107,
+      "evictions": 48915,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 1200,
+      "p99_ns": 12400,
+      "elapsed_ns": [
+        4977800,
+        4926400,
+        5088900,
+        5021900,
+        5032400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1233920,
+      "python_ns": [
+        16530300,
+        16909000,
+        16844500,
+        16727500,
+        16622000
+      ],
+      "speedup": 3.2147249875081676,
+      "requests_s": 462582.157819887,
+      "evictions": 50657,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 1200,
+      "p99_ns": 15200,
+      "elapsed_ns": [
+        5265600,
+        5149600,
+        5235700,
+        5159200,
+        5203400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1238528,
+      "python_ns": [
+        16867000,
+        16766000,
+        16833800,
+        16820000,
+        17014400
+      ],
+      "speedup": 3.1571859937358164,
+      "requests_s": 451433.8228398882,
+      "evictions": 50392,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 1200,
+      "p99_ns": 14900,
+      "elapsed_ns": [
+        5275100,
+        5269600,
+        5386300,
+        5331900,
+        5397800
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1255424,
+      "python_ns": [
+        16808600,
+        16742800,
+        17180300,
+        17277100,
+        16768800
+      ],
+      "speedup": 3.1081565857356828,
+      "requests_s": 445089.59115368256,
+      "evictions": 49847,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 1200,
+      "p99_ns": 15600,
+      "elapsed_ns": [
+        5474700,
+        5407900,
+        5337000,
+        5408900,
+        5359600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1474560,
+      "python_ns": [
+        17136900,
+        17299300,
+        17199700,
+        16850100,
+        17163300
+      ],
+      "speedup": 3.14645816528562,
+      "requests_s": 441262.7410720833,
+      "evictions": 48395,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 1200,
+      "p99_ns": 16500,
+      "elapsed_ns": [
+        5508400,
+        5454800,
+        5408000,
+        5634300,
+        5450100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 2281984,
+      "python_ns": [
+        16829800,
+        16530500,
+        16941000,
+        17224100,
+        16356900
+      ],
+      "speedup": 3.0280316660669304,
+      "requests_s": 433069.4494422454,
+      "evictions": 44770,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 1200,
+      "p99_ns": 16800,
+      "elapsed_ns": [
+        5558000,
+        5577900,
+        6005800,
+        5450100,
+        5503700
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 5236224,
+      "python_ns": [
+        17419700,
+        17445800,
+        16365900,
+        18528000,
+        17537700
+      ],
+      "speedup": 3.094214465609592,
+      "requests_s": 426909.29729346244,
+      "evictions": 34904,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 1100,
+      "p99_ns": 16800,
+      "elapsed_ns": [
+        5632100,
+        5873200,
+        5638200,
+        5483100,
+        5783900
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1231360,
+      "python_ns": [
+        14419200,
+        15098900,
+        14620100,
+        14785400,
+        14505600
+      ],
+      "speedup": 3.4796506092916983,
+      "requests_s": 572876.9992383854,
+      "evictions": 43171,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 30800,
+      "elapsed_ns": [
+        4262100,
+        4198000,
+        4201600,
+        4180700,
+        4234400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1231360,
+      "python_ns": [
+        16528300,
+        16209100,
+        16114900,
+        15929200,
+        17143500
+      ],
+      "speedup": 3.256735850193888,
+      "requests_s": 483614.95650077355,
+      "evictions": 48915,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 36500,
+      "elapsed_ns": [
+        5006500,
+        5089600,
+        4964000,
+        4977100,
+        4969300
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1233408,
+      "python_ns": [
+        16703900,
+        16929500,
+        16845800,
+        16628700,
+        16735200
+      ],
+      "speedup": 3.1842000114161766,
+      "requests_s": 457978.95618090837,
+      "evictions": 50657,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 41300,
+      "elapsed_ns": [
+        5258300,
+        5245400,
+        5255700,
+        5381000,
+        5224700
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1241600,
+      "python_ns": [
+        17144700,
+        17313000,
+        17366100,
+        16848500,
+        17023400
+      ],
+      "speedup": 3.1517730757210876,
+      "requests_s": 442487.6371858742,
+      "evictions": 50385,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 41400,
+      "elapsed_ns": [
+        5467500,
+        5440800,
+        5356300,
+        5395600,
+        5439700
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1291776,
+      "python_ns": [
+        16860200,
+        16515500,
+        17252600,
+        17172000,
+        17036000
+      ],
+      "speedup": 3.126789516188239,
+      "requests_s": 441781.0733426327,
+      "evictions": 49775,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 42400,
+      "elapsed_ns": [
+        5469200,
+        5448400,
+        5475200,
+        5360200,
+        5296200
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1492480,
+      "python_ns": [
+        17260500,
+        17164500,
+        17170600,
+        16988300,
+        17362400
+      ],
+      "speedup": 3.139738150965477,
+      "requests_s": 440133.118782914,
+      "evictions": 48359,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 40900,
+      "elapsed_ns": [
+        5387500,
+        5460800,
+        5521800,
+        5564300,
+        5468800
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 2351104,
+      "python_ns": [
+        16856800,
+        16544500,
+        17568000,
+        17325300,
+        16700100
+      ],
+      "speedup": 3.001406620016737,
+      "requests_s": 428573.9721880954,
+      "evictions": 44634,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 43000,
+      "elapsed_ns": [
+        5942300,
+        5923400,
+        5616300,
+        5532700,
+        5539600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 5268992,
+      "python_ns": [
+        18046400,
+        17088500,
+        16293500,
+        17452400,
+        17360700
+      ],
+      "speedup": 3.0344508145144373,
+      "requests_s": 420715.9337201986,
+      "evictions": 34839,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 100,
+      "p99_ns": 41700,
+      "elapsed_ns": [
+        5794000,
+        5721200,
+        5886400,
+        5623500,
+        5681500
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1232896,
+      "python_ns": [
+        6342200,
+        6090900,
+        6208400,
+        6202100,
+        5775800
+      ],
+      "speedup": 4.9533583579586296,
+      "requests_s": 1922370.417698267,
+      "evictions": 11248,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 6200,
+      "elapsed_ns": [
+        1252800,
+        1279600,
+        1242500,
+        1242100,
+        1252100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1234944,
+      "python_ns": [
+        7099500,
+        6535100,
+        6579900,
+        6648200,
+        6387600
+      ],
+      "speedup": 4.5971494445608885,
+      "requests_s": 1681687.9759659052,
+      "evictions": 12662,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 9500,
+      "elapsed_ns": [
+        1442800,
+        1431300,
+        1418100,
+        1425700,
+        1437600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1264128,
+      "python_ns": [
+        7055600,
+        7123100,
+        6537000,
+        6189900,
+        6187600
+      ],
+      "speedup": 4.411824255922252,
+      "requests_s": 1624485.3884052103,
+      "evictions": 12867,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 9400,
+      "elapsed_ns": [
+        1525700,
+        1492200,
+        1475300,
+        1481700,
+        1476400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1332736,
+      "python_ns": [
+        7223800,
+        6807000,
+        6587800,
+        6913800,
+        6872900
+      ],
+      "speedup": 4.5446670634133435,
+      "requests_s": 1591615.4202208556,
+      "evictions": 12477,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 9700,
+      "elapsed_ns": [
+        1500800,
+        1512300,
+        1545600,
+        1506600,
+        1513600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1594368,
+      "python_ns": [
+        6669400,
+        6256100,
+        6193500,
+        6440300,
+        7159200
+      ],
+      "speedup": 4.33631834096418,
+      "requests_s": 1620657.1505521142,
+      "evictions": 11454,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 9300,
+      "elapsed_ns": [
+        1485200,
+        1508800,
+        1459700,
+        1476000,
+        1497100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 2789376,
+      "python_ns": [
+        6541800,
+        6753600,
+        6506500,
+        6788900,
+        6164800
+      ],
+      "speedup": 4.82647189021691,
+      "requests_s": 1775859.524863509,
+      "evictions": 8096,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 9100,
+      "elapsed_ns": [
+        1418400,
+        1389200,
+        1355400,
+        1353000,
+        1340600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 3594240,
+      "python_ns": [
+        6109300,
+        5965200,
+        7057400,
+        6683700,
+        6242800
+      ],
+      "speedup": 4.858588216981866,
+      "requests_s": 1873297.5328819363,
+      "evictions": 4476,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 8100,
+      "elapsed_ns": [
+        1257700,
+        1272000,
+        1284900,
+        1345900,
+        1287900
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 3815936,
+      "python_ns": [
+        6057000,
+        5982500,
+        5896300,
+        5967000,
+        5867600
+      ],
+      "speedup": 5.245253164556962,
+      "requests_s": 2115857.946554149,
+      "evictions": 0,
+      "peak_blocks": 8139,
+      "peak_bytes": 652216,
+      "p50_ns": 100,
+      "p99_ns": 7300,
+      "elapsed_ns": [
+        1115000,
+        1158800,
+        1137600,
+        1102200,
+        1166800
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1232896,
+      "python_ns": [
+        6304600,
+        6469600,
+        6374000,
+        6137800,
+        6471600
+      ],
+      "speedup": 5.090241175531065,
+      "requests_s": 1922216.898259064,
+      "evictions": 11248,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 12400,
+      "elapsed_ns": [
+        1262600,
+        1244300,
+        1283500,
+        1250500,
+        1252200
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1236480,
+      "python_ns": [
+        6470600,
+        6752500,
+        6640100,
+        6467000,
+        6986500
+      ],
+      "speedup": 4.615668010565828,
+      "requests_s": 1673154.4557208398,
+      "evictions": 12662,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 15100,
+      "elapsed_ns": [
+        1459000,
+        1438600,
+        1425300,
+        1431700,
+        1442600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1270272,
+      "python_ns": [
+        6936600,
+        6791700,
+        6790800,
+        7009900,
+        7029300
+      ],
+      "speedup": 4.68815896188159,
+      "requests_s": 1626791.0246012437,
+      "evictions": 12855,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 15500,
+      "elapsed_ns": [
+        1502300,
+        1479600,
+        1494500,
+        1475900,
+        1474400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1332736,
+      "python_ns": [
+        6514400,
+        6979100,
+        7138500,
+        6892900,
+        6923000
+      ],
+      "speedup": 4.609494640122511,
+      "requests_s": 1602636.660230375,
+      "evictions": 12477,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 15400,
+      "elapsed_ns": [
+        1488800,
+        1511600,
+        1519700,
+        1501900,
+        1488200
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1607168,
+      "python_ns": [
+        6925400,
+        7169900,
+        6814600,
+        6315400,
+        6496800
+      ],
+      "speedup": 4.615999458104722,
+      "requests_s": 1630427.4199011042,
+      "evictions": 11429,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 15900,
+      "elapsed_ns": [
+        1483800,
+        1491600,
+        1463000,
+        1476300,
+        1455300
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 2832384,
+      "python_ns": [
+        6800700,
+        6622600,
+        6682100,
+        7031600,
+        6824200
+      ],
+      "speedup": 5.000514705882353,
+      "requests_s": 1769852.9411764706,
+      "evictions": 8012,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 13100,
+      "elapsed_ns": [
+        1360000,
+        1438000,
+        1345500,
+        1391100,
+        1353900
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 3611648,
+      "python_ns": [
+        6096400,
+        6289800,
+        6691000,
+        6214500,
+        6294300
+      ],
+      "speedup": 5.100389231268245,
+      "requests_s": 1951832.6305546546,
+      "evictions": 4442,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 11900,
+      "elapsed_ns": [
+        1222700,
+        1232900,
+        1265600,
+        1233200,
+        1239400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 3815936,
+      "python_ns": [
+        5832100,
+        6112800,
+        6306700,
+        6223300,
+        6299600
+      ],
+      "speedup": 5.230542948394688,
+      "requests_s": 2023029.0805177342,
+      "evictions": 0,
+      "peak_blocks": 8139,
+      "peak_bytes": 652216,
+      "p50_ns": 100,
+      "p99_ns": 11300,
+      "elapsed_ns": [
+        1150500,
+        1222400,
+        1180700,
+        1189800,
+        1315100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1232896,
+      "python_ns": [
+        6342400,
+        6305800,
+        6161100,
+        6019500,
+        5566900
+      ],
+      "speedup": 5.3039772727272725,
+      "requests_s": 2072141.873278237,
+      "evictions": 10305,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 6300,
+      "elapsed_ns": [
+        1168700,
+        1172700,
+        1161600,
+        1151000,
+        1158600
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1234944,
+      "python_ns": [
+        6197000,
+        6236800,
+        6402600,
+        6488500,
+        6096000
+      ],
+      "speedup": 4.833604588080291,
+      "requests_s": 1865457.6455087964,
+      "evictions": 11287,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 7200,
+      "elapsed_ns": [
+        1290300,
+        1283300,
+        1281700,
+        1290400,
+        1294000
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1265152,
+      "python_ns": [
+        6206200,
+        6531100,
+        6387000,
+        5978600,
+        5945900
+      ],
+      "speedup": 4.711303423669627,
+      "requests_s": 1827222.3487436422,
+      "evictions": 11243,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 7000,
+      "elapsed_ns": [
+        1317300,
+        1307100,
+        1319500,
+        1326200,
+        1310500
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1359872,
+      "python_ns": [
+        6012600,
+        6615200,
+        6610000,
+        6553100,
+        6863700
+      ],
+      "speedup": 4.91888673909808,
+      "requests_s": 1791189.1650543236,
+      "evictions": 10802,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 7400,
+      "elapsed_ns": [
+        1376700,
+        1343800,
+        1327300,
+        1337700,
+        1347500
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 1641472,
+      "python_ns": [
+        6514800,
+        6016400,
+        5774600,
+        6102000,
+        7040900
+      ],
+      "speedup": 4.636425803510371,
+      "requests_s": 1828888.3823417674,
+      "evictions": 9740,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 7400,
+      "elapsed_ns": [
+        1319300,
+        1311900,
+        1318900,
+        1316100,
+        1306300
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 2849280,
+      "python_ns": [
+        6441300,
+        6752300,
+        6520100,
+        6415600,
+        6671400
+      ],
+      "speedup": 5.389403207141676,
+      "requests_s": 1989585.0553810548,
+      "evictions": 6357,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 6800,
+      "elapsed_ns": [
+        1238900,
+        1190100,
+        1176300,
+        1228800,
+        1209800
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 3595776,
+      "python_ns": [
+        5272200,
+        5434900,
+        5491100,
+        6244700,
+        7069100
+      ],
+      "speedup": 4.842666901843196,
+      "requests_s": 2122762.148337596,
+      "evictions": 2851,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 7600,
+      "elapsed_ns": [
+        1133900,
+        1096800,
+        1157000,
+        1216600,
+        1070000
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 2407,
+      "hit_tokens": 3699200,
+      "python_ns": [
+        6198400,
+        5562700,
+        7243300,
+        6364700,
+        5863800
+      ],
+      "speedup": 6.2164276401564535,
+      "requests_s": 2414000.6017450606,
+      "evictions": 0,
+      "peak_blocks": 6745,
+      "peak_bytes": 563000,
+      "p50_ns": 100,
+      "p99_ns": 5900,
+      "elapsed_ns": [
+        997100,
+        947800,
+        1029900,
+        1057200,
+        988000
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1232896,
+      "python_ns": [
+        6217700,
+        6222800,
+        6563100,
+        8168500,
+        6851700
+      ],
+      "speedup": 5.698619432143787,
+      "requests_s": 2089953.9810714596,
+      "evictions": 10305,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 10800,
+      "elapsed_ns": [
+        1157800,
+        1151700,
+        1149800,
+        1152300,
+        1132400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1236480,
+      "python_ns": [
+        7806000,
+        7446100,
+        6646400,
+        6435000,
+        5924800
+      ],
+      "speedup": 5.165863516244365,
+      "requests_s": 1870822.3224001243,
+      "evictions": 11284,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 12900,
+      "elapsed_ns": [
+        1293500,
+        1282400,
+        1304700,
+        1286600,
+        1285400
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1271296,
+      "python_ns": [
+        6699500,
+        6673600,
+        6624400,
+        6793400,
+        6703500
+      ],
+      "speedup": 4.969955489614243,
+      "requests_s": 1785608.3086053412,
+      "evictions": 11231,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 13300,
+      "elapsed_ns": [
+        1352600,
+        1349900,
+        1344300,
+        1348000,
+        1335500
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1370624,
+      "python_ns": [
+        6661700,
+        6286900,
+        5958100,
+        6422700,
+        6422600
+      ],
+      "speedup": 4.7758774538964905,
+      "requests_s": 1789857.2278405712,
+      "evictions": 10781,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 13500,
+      "elapsed_ns": [
+        1339000,
+        1347400,
+        1340900,
+        1347800,
+        1344800
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 1670656,
+      "python_ns": [
+        6923200,
+        6595200,
+        6484100,
+        6650900,
+        6711300
+      ],
+      "speedup": 5.104689538721314,
+      "requests_s": 1847417.2998695218,
+      "evictions": 9683,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 13300,
+      "elapsed_ns": [
+        1316600,
+        1301300,
+        1310200,
+        1302900,
+        1292100
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 2890752,
+      "python_ns": [
+        6409800,
+        6559400,
+        6544500,
+        6995100,
+        6824800
+      ],
+      "speedup": 5.501467751404848,
+      "requests_s": 2018787.2179820514,
+      "evictions": 6276,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 11800,
+      "elapsed_ns": [
+        1192300,
+        1174900,
+        1238500,
+        1173000,
+        1219500
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 3595776,
+      "python_ns": [
+        6098900,
+        5920800,
+        6061900,
+        5820600,
+        5732900
+      ],
+      "speedup": 5.2018977332630465,
+      "requests_s": 2114742.5759971887,
+      "evictions": 2851,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 13100,
+      "elapsed_ns": [
+        1178500,
+        1153400,
+        1138200,
+        1087400,
+        1105700
+      ]
+    },
+    {
+      "trace": "conversation",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 2407,
+      "hit_tokens": 3699200,
+      "python_ns": [
+        5319200,
+        6302600,
+        6166800,
+        6111900,
+        5784500
+      ],
+      "speedup": 5.744806842748378,
+      "requests_s": 2262430.679575148,
+      "evictions": 0,
+      "peak_blocks": 6745,
+      "peak_bytes": 563000,
+      "p50_ns": 100,
+      "p99_ns": 10400,
+      "elapsed_ns": [
+        1106700,
+        1063900,
+        1029900,
+        1028700,
+        1100800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 304640,
+      "python_ns": [
+        31100600,
+        32554500,
+        32095600,
+        32820600,
+        31047100
+      ],
+      "speedup": 3.475693880424071,
+      "requests_s": 432409.6033267275,
+      "evictions": 99882,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 2100,
+      "p99_ns": 6300,
+      "elapsed_ns": [
+        9234300,
+        9163700,
+        9205200,
+        9316200,
+        9305600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 581120,
+      "python_ns": [
+        34207200,
+        35800000,
+        34269400,
+        35321000,
+        34577100
+      ],
+      "speedup": 3.0483474243800086,
+      "requests_s": 352026.37773408915,
+      "evictions": 113725,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 2200,
+      "p99_ns": 12300,
+      "elapsed_ns": [
+        11390400,
+        11342900,
+        11578500,
+        11229200,
+        11213600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 1526272,
+      "python_ns": [
+        36090300,
+        36112800,
+        35842700,
+        36893500,
+        36137300
+      ],
+      "speedup": 3.0871182007026903,
+      "requests_s": 341343.31803144154,
+      "evictions": 113591,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 2200,
+      "p99_ns": 13100,
+      "elapsed_ns": [
+        11725200,
+        11590400,
+        11669200,
+        11758400,
+        11697900
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 2963968,
+      "python_ns": [
+        37105000,
+        36957100,
+        38636300,
+        35897000,
+        38674600
+      ],
+      "speedup": 2.9909156127326515,
+      "requests_s": 321862.9845476749,
+      "evictions": 111587,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 2400,
+      "p99_ns": 17400,
+      "elapsed_ns": [
+        13468700,
+        12426600,
+        12067500,
+        12219500,
+        12405900
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 5381632,
+      "python_ns": [
+        39731300,
+        39938700,
+        42796600,
+        37170500,
+        38006300
+      ],
+      "speedup": 3.251280666437538,
+      "requests_s": 326754.06294495997,
+      "evictions": 106353,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 2100,
+      "p99_ns": 13700,
+      "elapsed_ns": [
+        12203100,
+        12220200,
+        12227800,
+        12510000,
+        12205700
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 9473024,
+      "python_ns": [
+        38324300,
+        37730900,
+        42008700,
+        41970100,
+        36571500
+      ],
+      "speedup": 3.156653597785978,
+      "requests_s": 328891.01212440693,
+      "evictions": 97338,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 2000,
+      "p99_ns": 14400,
+      "elapsed_ns": [
+        12266900,
+        12119800,
+        12147900,
+        12079300,
+        12140800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 15868928,
+      "python_ns": [
+        35365100,
+        35172700,
+        35738200,
+        35219600,
+        35204100
+      ],
+      "speedup": 3.034811980836177,
+      "requests_s": 344069.8997001344,
+      "evictions": 82798,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 1800,
+      "p99_ns": 14400,
+      "elapsed_ns": [
+        11802700,
+        11605200,
+        11597000,
+        11645400,
+        11397300
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 24142336,
+      "python_ns": [
+        35811100,
+        39575200,
+        34980900,
+        39052900,
+        37816400
+      ],
+      "speedup": 3.3514184177175927,
+      "requests_s": 353873.28624476015,
+      "evictions": 62543,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 1600,
+      "p99_ns": 14500,
+      "elapsed_ns": [
+        11388500,
+        11193900,
+        11283700,
+        11106100,
+        11337800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 433664,
+      "python_ns": [
+        30924200,
+        31786600,
+        30788000,
+        31535500,
+        30555900
+      ],
+      "speedup": 3.361728032699562,
+      "requests_s": 434073.63923947426,
+      "evictions": 99848,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 17300,
+      "elapsed_ns": [
+        9198900,
+        9094700,
+        9486900,
+        9182700,
+        9209900
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 933888,
+      "python_ns": [
+        34572200,
+        35505300,
+        34843500,
+        36244500,
+        35090400
+      ],
+      "speedup": 3.09240083544103,
+      "requests_s": 351889.8768870128,
+      "evictions": 113458,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 23300,
+      "elapsed_ns": [
+        11347300,
+        11320300,
+        11374300,
+        11338800,
+        11487200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 1628672,
+      "python_ns": [
+        36245800,
+        36187400,
+        36004500,
+        36350700,
+        36721000
+      ],
+      "speedup": 3.1270101456277177,
+      "requests_s": 344485.4717371799,
+      "evictions": 113142,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 24100,
+      "elapsed_ns": [
+        11635100,
+        11525100,
+        11912300,
+        11591200,
+        11562800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 3374592,
+      "python_ns": [
+        36704500,
+        36051600,
+        36290500,
+        35648500,
+        36500300
+      ],
+      "speedup": 3.0601652753183237,
+      "requests_s": 336706.29901340755,
+      "evictions": 109671,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 24100,
+      "elapsed_ns": [
+        11859000,
+        11640500,
+        12186100,
+        11749800,
+        12024100
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 5635584,
+      "python_ns": [
+        36102000,
+        37273700,
+        37783600,
+        36473500,
+        34995000
+      ],
+      "speedup": 3.0110789145635715,
+      "requests_s": 329643.1136538128,
+      "evictions": 105239,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 200,
+      "p99_ns": 24400,
+      "elapsed_ns": [
+        11880900,
+        12264400,
+        12083300,
+        12113100,
+        12155600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 9687040,
+      "python_ns": [
+        35236400,
+        35955200,
+        35693600,
+        36106800,
+        37169900
+      ],
+      "speedup": 2.9624454148471617,
+      "requests_s": 328993.98533410236,
+      "evictions": 96493,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 25100,
+      "elapsed_ns": [
+        11921100,
+        12315800,
+        11858900,
+        12309100,
+        12137000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 16051712,
+      "python_ns": [
+        35048400,
+        35222800,
+        36439000,
+        35293400,
+        36781500
+      ],
+      "speedup": 3.0488951087613816,
+      "requests_s": 344943.76198621263,
+      "evictions": 82131,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 22900,
+      "elapsed_ns": [
+        12334800,
+        11592200,
+        11477700,
+        11575800,
+        11320500
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 24046592,
+      "python_ns": [
+        34501100,
+        34044800,
+        36532300,
+        35296200,
+        35324200
+      ],
+      "speedup": 3.1881960816193806,
+      "requests_s": 360675.2838522613,
+      "evictions": 62440,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 500,
+      "p99_ns": 22500,
+      "elapsed_ns": [
+        11674700,
+        11070900,
+        11584000,
+        10964900,
+        10826200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 343552,
+      "python_ns": [
+        20463300,
+        21438200,
+        20284600,
+        20615900,
+        20918000
+      ],
+      "speedup": 3.280592597307533,
+      "requests_s": 635403.0743770091,
+      "evictions": 63986,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 200,
+      "p99_ns": 7000,
+      "elapsed_ns": [
+        6321100,
+        6284200,
+        6179200,
+        6120500,
+        6314300
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 760320,
+      "python_ns": [
+        23751800,
+        24193800,
+        23936800,
+        23871200,
+        23860600
+      ],
+      "speedup": 3.0654407232381344,
+      "requests_s": 512764.5366755702,
+      "evictions": 73895,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 12000,
+      "elapsed_ns": [
+        7741100,
+        7787200,
+        7923400,
+        7837500,
+        7686600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 1592832,
+      "python_ns": [
+        25142500,
+        24508700,
+        25151300,
+        24983700,
+        23855100
+      ],
+      "speedup": 3.164897390423106,
+      "requests_s": 505827.21053965035,
+      "evictions": 73437,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 12700,
+      "elapsed_ns": [
+        7894000,
+        8056100,
+        7878600,
+        7799300,
+        7983000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 3084288,
+      "python_ns": [
+        25274900,
+        28353800,
+        25280100,
+        24552500,
+        24039200
+      ],
+      "speedup": 3.13728386480146,
+      "requests_s": 495636.95492968237,
+      "evictions": 71204,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 200,
+      "p99_ns": 13300,
+      "elapsed_ns": [
+        8056300,
+        7896400,
+        8214600,
+        8079900,
+        7987500
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 5741568,
+      "python_ns": [
+        23614400,
+        23647800,
+        24386100,
+        23460600,
+        24174700
+      ],
+      "speedup": 2.931533340771319,
+      "requests_s": 494997.9545539068,
+      "evictions": 65502,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 12800,
+      "elapsed_ns": [
+        8267200,
+        8134900,
+        8020700,
+        8062600,
+        8066700
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 9889792,
+      "python_ns": [
+        23338700,
+        25044600,
+        23148800,
+        23043200,
+        24453200
+      ],
+      "speedup": 2.991604071064168,
+      "requests_s": 511831.2097828595,
+      "evictions": 56376,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 200,
+      "p99_ns": 13200,
+      "elapsed_ns": [
+        7748400,
+        7796200,
+        7801400,
+        7911800,
+        7917400
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 16322560,
+      "python_ns": [
+        22466600,
+        23636800,
+        21889200,
+        22359600,
+        22925100
+      ],
+      "speedup": 3.1343350214149193,
+      "requests_s": 557066.9233666764,
+      "evictions": 41764,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 13000,
+      "elapsed_ns": [
+        6922700,
+        7502000,
+        7245500,
+        7048900,
+        7167900
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 24458752,
+      "python_ns": [
+        22355300,
+        28854700,
+        24568500,
+        23822700,
+        25674500
+      ],
+      "speedup": 3.9394692535877494,
+      "requests_s": 640262.9680109036,
+      "evictions": 21777,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 300,
+      "p99_ns": 14200,
+      "elapsed_ns": [
+        6369900,
+        6046800,
+        6236500,
+        5931400,
+        6418800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 465920,
+      "python_ns": [
+        22363200,
+        22302400,
+        23214000,
+        22653800,
+        22127900
+      ],
+      "speedup": 3.602377615618808,
+      "requests_s": 643212.6806166336,
+      "evictions": 63937,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 16100,
+      "elapsed_ns": [
+        6162200,
+        6153900,
+        6207900,
+        6272900,
+        6317300
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 1073664,
+      "python_ns": [
+        25084500,
+        30381900,
+        28049700,
+        25282800,
+        26561900
+      ],
+      "speedup": 3.439145971981252,
+      "requests_s": 517000.2848486418,
+      "evictions": 73706,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 21000,
+      "elapsed_ns": [
+        7723400,
+        7661100,
+        7775000,
+        7782100,
+        7705300
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 1691136,
+      "python_ns": [
+        27107700,
+        25380500,
+        25545000,
+        24978100,
+        24715400
+      ],
+      "speedup": 3.157760497667185,
+      "requests_s": 496796.267496112,
+      "evictions": 72994,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 23800,
+      "elapsed_ns": [
+        8198900,
+        8037500,
+        7924500,
+        7849800,
+        8182300
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 3493376,
+      "python_ns": [
+        25446700,
+        25065300,
+        24914500,
+        24756300,
+        25139700
+      ],
+      "speedup": 3.112967125771557,
+      "requests_s": 495907.79815944063,
+      "evictions": 69356,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 22100,
+      "elapsed_ns": [
+        8024400,
+        8058900,
+        8085300,
+        8051900,
+        7996800
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 5903872,
+      "python_ns": [
+        24436900,
+        25171700,
+        24729500,
+        24580000,
+        24807300
+      ],
+      "speedup": 3.050049951282083,
+      "requests_s": 492482.64038776996,
+      "evictions": 64620,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 21000,
+      "elapsed_ns": [
+        7947500,
+        8107900,
+        8104100,
+        8192900,
+        8307200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 9914368,
+      "python_ns": [
+        25252100,
+        24923800,
+        24531600,
+        23915200,
+        24667900
+      ],
+      "speedup": 3.098476379485762,
+      "requests_s": 501551.25419215456,
+      "evictions": 55968,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 21500,
+      "elapsed_ns": [
+        7781700,
+        7731300,
+        7996600,
+        7961300,
+        8076600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 16307200,
+      "python_ns": [
+        23119500,
+        22874200,
+        22534700,
+        24435000,
+        23012300
+      ],
+      "speedup": 3.1149478186715758,
+      "requests_s": 540492.9815774868,
+      "evictions": 41520,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 20800,
+      "elapsed_ns": [
+        7387700,
+        7543400,
+        7171400,
+        6998500,
+        7424200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 24350720,
+      "python_ns": [
+        27560300,
+        26368400,
+        22708400,
+        29015600,
+        25514300
+      ],
+      "speedup": 4.112351840299438,
+      "requests_s": 622738.6150966937,
+      "evictions": 21730,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 200,
+      "p99_ns": 18600,
+      "elapsed_ns": [
+        6584100,
+        6340700,
+        6362800,
+        6513500,
+        6412000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 342016,
+      "python_ns": [
+        22489900,
+        22511100,
+        21377900,
+        22657200,
+        21565300
+      ],
+      "speedup": 3.3574531611554828,
+      "requests_s": 596103.6052847652,
+      "evictions": 62497,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 200,
+      "p99_ns": 9100,
+      "elapsed_ns": [
+        6341900,
+        7193300,
+        6698500,
+        6892700,
+        6554000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 766976,
+      "python_ns": [
+        24918400,
+        23674600,
+        24346400,
+        25339000,
+        23672800
+      ],
+      "speedup": 2.973824035959887,
+      "requests_s": 487730.3985635589,
+      "evictions": 71671,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 200,
+      "p99_ns": 12900,
+      "elapsed_ns": [
+        7978700,
+        8186900,
+        8196000,
+        7877500,
+        8296600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 1603072,
+      "python_ns": [
+        25361700,
+        24384900,
+        25393700,
+        24792900,
+        24815500
+      ],
+      "speedup": 3.0968663813006203,
+      "requests_s": 498309.01898141793,
+      "evictions": 71172,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 200,
+      "p99_ns": 13300,
+      "elapsed_ns": [
+        8034900,
+        8006700,
+        8016100,
+        8013100,
+        7863000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 3172864,
+      "python_ns": [
+        25310200,
+        25809700,
+        24910000,
+        25543500,
+        26298100
+      ],
+      "speedup": 3.1217613414157217,
+      "requests_s": 487998.6312084474,
+      "evictions": 68786,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 200,
+      "p99_ns": 12300,
+      "elapsed_ns": [
+        8116100,
+        8226500,
+        8164400,
+        8813900,
+        8182400
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 5816832,
+      "python_ns": [
+        24980900,
+        25439600,
+        24866900,
+        25962800,
+        26368500
+      ],
+      "speedup": 3.129487021773896,
+      "requests_s": 491204.3301759134,
+      "evictions": 63110,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 200,
+      "p99_ns": 14000,
+      "elapsed_ns": [
+        8015900,
+        7976000,
+        8129000,
+        8158000,
+        8204500
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 9853440,
+      "python_ns": [
+        24774500,
+        24051700,
+        25486600,
+        26435900,
+        23345500
+      ],
+      "speedup": 3.1205678225491553,
+      "requests_s": 502953.73531004775,
+      "evictions": 54202,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 300,
+      "p99_ns": 14300,
+      "elapsed_ns": [
+        8120300,
+        7939100,
+        7957900,
+        7809000,
+        7619400
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 16347136,
+      "python_ns": [
+        23546400,
+        23506300,
+        23647200,
+        22328600,
+        24032100
+      ],
+      "speedup": 3.320135363790186,
+      "requests_s": 563028.7648054146,
+      "evictions": 39471,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 13700,
+      "elapsed_ns": [
+        7043100,
+        7045600,
+        7251700,
+        7361500,
+        7092000
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 3993,
+      "hit_tokens": 24044544,
+      "python_ns": [
+        22135000,
+        22749000,
+        24212400,
+        21795500,
+        22753500
+      ],
+      "speedup": 3.7763317342009595,
+      "requests_s": 662837.6022974387,
+      "evictions": 20341,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 300,
+      "p99_ns": 12800,
+      "elapsed_ns": [
+        5929200,
+        5958900,
+        6188400,
+        6579400,
+        6024100
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 464384,
+      "python_ns": [
+        19964300,
+        20297100,
+        20542600,
+        20228300,
+        20049800
+      ],
+      "speedup": 3.2917771883289126,
+      "requests_s": 649786.0083643879,
+      "evictions": 62446,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 15900,
+      "elapsed_ns": [
+        6317500,
+        6243200,
+        6145100,
+        6112300,
+        5986200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 1080832,
+      "python_ns": [
+        23553600,
+        22920900,
+        23222200,
+        23027300,
+        23548200
+      ],
+      "speedup": 2.986586071635265,
+      "requests_s": 513536.1070027651,
+      "evictions": 71480,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 20200,
+      "elapsed_ns": [
+        7729200,
+        7744600,
+        7834300,
+        7775500,
+        7777100
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 1735168,
+      "python_ns": [
+        23267500,
+        23622500,
+        23895400,
+        23186400,
+        23967200
+      ],
+      "speedup": 2.9585446803181163,
+      "requests_s": 500093.9319932369,
+      "evictions": 70739,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 24800,
+      "elapsed_ns": [
+        7953800,
+        7827600,
+        7984500,
+        8125100,
+        8294900
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 3513856,
+      "python_ns": [
+        23770700,
+        24276600,
+        24451000,
+        23583600,
+        24087200
+      ],
+      "speedup": 3.0768601903302035,
+      "requests_s": 510059.3983521747,
+      "evictions": 67070,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 22000,
+      "elapsed_ns": [
+        8005700,
+        7828500,
+        7736400,
+        7771100,
+        7909700
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 5967872,
+      "python_ns": [
+        23260700,
+        24138900,
+        22979400,
+        24184600,
+        23856200
+      ],
+      "speedup": 2.972624076358516,
+      "requests_s": 497551.4934021158,
+      "evictions": 62249,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 21800,
+      "elapsed_ns": [
+        8025300,
+        8169800,
+        8012300,
+        8060400,
+        7745700
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 9951232,
+      "python_ns": [
+        22844400,
+        23400900,
+        22537400,
+        24203000,
+        23583300
+      ],
+      "speedup": 2.998616076577096,
+      "requests_s": 511667.24330142624,
+      "evictions": 53650,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 22700,
+      "elapsed_ns": [
+        7803900,
+        7687800,
+        7734000,
+        7919400,
+        8090600
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 16404992,
+      "python_ns": [
+        22006100,
+        24828200,
+        25339500,
+        23745700,
+        22598900
+      ],
+      "speedup": 3.326100963693411,
+      "requests_s": 559306.3648588078,
+      "evictions": 39083,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 100,
+      "p99_ns": 18700,
+      "elapsed_ns": [
+        6874600,
+        6970600,
+        7204200,
+        7384900,
+        7139200
+      ]
+    },
+    {
+      "trace": "synthetic",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 3993,
+      "hit_tokens": 23947776,
+      "python_ns": [
+        26597100,
+        22151300,
+        23929200,
+        24971300,
+        20612900
+      ],
+      "speedup": 3.8093509718706717,
+      "requests_s": 635655.9530063518,
+      "evictions": 20271,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 200,
+      "p99_ns": 17100,
+      "elapsed_ns": [
+        6704200,
+        6281700,
+        6168100,
+        6314600,
+        6201200
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 58735104,
+      "python_ns": [
+        119529600,
+        119183200,
+        120413000,
+        120715300,
+        120768200
+      ],
+      "speedup": 4.266227807558628,
+      "requests_s": 836430.5023614068,
+      "evictions": 237246,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 700,
+      "p99_ns": 5700,
+      "elapsed_ns": [
+        28222000,
+        28224700,
+        28229600,
+        28094700,
+        28492900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 66053120,
+      "python_ns": [
+        128945100,
+        125921000,
+        127751500,
+        126258600,
+        120867700
+      ],
+      "speedup": 4.16853261138716,
+      "requests_s": 779437.7403965201,
+      "evictions": 247601,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 600,
+      "p99_ns": 10800,
+      "elapsed_ns": [
+        30288500,
+        30338700,
+        30273100,
+        30525900,
+        30079700
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 69858304,
+      "python_ns": [
+        123425700,
+        124179500,
+        123595800,
+        124673300,
+        124171700
+      ],
+      "speedup": 4.084931326589357,
+      "requests_s": 776642.8160210544,
+      "evictions": 249343,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 500,
+      "p99_ns": 11600,
+      "elapsed_ns": [
+        30660500,
+        30502400,
+        30338700,
+        30342900,
+        30397500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 70922752,
+      "python_ns": [
+        123183300,
+        126461000,
+        126523700,
+        126857000,
+        127263600
+      ],
+      "speedup": 4.0465829570023155,
+      "requests_s": 755050.0850742641,
+      "evictions": 247008,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 500,
+      "p99_ns": 12100,
+      "elapsed_ns": [
+        31266800,
+        31951700,
+        30741300,
+        31580600,
+        30944500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 71540224,
+      "python_ns": [
+        127278000,
+        130310900,
+        128766400,
+        131510100,
+        128137700
+      ],
+      "speedup": 4.086615697587696,
+      "requests_s": 749239.1135315605,
+      "evictions": 245290,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 500,
+      "p99_ns": 12300,
+      "elapsed_ns": [
+        31071200,
+        31320500,
+        31509300,
+        32061800,
+        31567300
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 73143808,
+      "python_ns": [
+        131850300,
+        132998500,
+        131503100,
+        132747000,
+        133405400
+      ],
+      "speedup": 4.174197686923382,
+      "requests_s": 742347.9174134798,
+      "evictions": 241134,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 500,
+      "p99_ns": 12500,
+      "elapsed_ns": [
+        31770000,
+        31801800,
+        32204700,
+        31759500,
+        32351400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 79751680,
+      "python_ns": [
+        135352000,
+        138444100,
+        136406600,
+        137464800,
+        131890200
+      ],
+      "speedup": 4.175899734273783,
+      "requests_s": 722726.326488128,
+      "evictions": 226180,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 500,
+      "p99_ns": 13000,
+      "elapsed_ns": [
+        32948200,
+        33124400,
+        32665200,
+        32012000,
+        32605500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 93978624,
+      "python_ns": [
+        165985800,
+        168510200,
+        177760900,
+        173435300,
+        169262200
+      ],
+      "speedup": 5.115485278739853,
+      "requests_s": 713486.9832750044,
+      "evictions": 194297,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 600,
+      "p99_ns": 13700,
+      "elapsed_ns": [
+        33199600,
+        33088200,
+        32926300,
+        32858100,
+        34143800
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 57681920,
+      "python_ns": [
+        123276300,
+        122982300,
+        123860000,
+        123688400,
+        122368100
+      ],
+      "speedup": 4.429189406705063,
+      "requests_s": 848210.9173741678,
+      "evictions": 236447,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 28100,
+      "elapsed_ns": [
+        27832700,
+        27817000,
+        28254400,
+        27628700,
+        28760900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 65076736,
+      "python_ns": [
+        128744500,
+        127014500,
+        126650500,
+        127067300,
+        129911800
+      ],
+      "speedup": 4.257574133020606,
+      "requests_s": 791020.2714022449,
+      "evictions": 246748,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 30900,
+      "elapsed_ns": [
+        30090600,
+        29845000,
+        29735200,
+        29709600,
+        31134700
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 69357056,
+      "python_ns": [
+        135113200,
+        136221800,
+        161279500,
+        142499900,
+        141585500
+      ],
+      "speedup": 4.624332489589287,
+      "requests_s": 771062.3009716666,
+      "evictions": 248798,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 32000,
+      "elapsed_ns": [
+        30537700,
+        30318200,
+        30617500,
+        33964300,
+        38029000
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 70974464,
+      "python_ns": [
+        160876700,
+        145022500,
+        130942300,
+        130138300,
+        128998500
+      ],
+      "speedup": 3.9797913791950594,
+      "requests_s": 717529.1321447459,
+      "evictions": 246762,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 200,
+      "p99_ns": 42600,
+      "elapsed_ns": [
+        41466000,
+        32059300,
+        33235400,
+        32426800,
+        32901800
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 71633408,
+      "python_ns": [
+        129817900,
+        134480500,
+        135547400,
+        137525100,
+        134845400
+      ],
+      "speedup": 4.120071252012747,
+      "requests_s": 721319.6899376392,
+      "evictions": 245059,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 34700,
+      "elapsed_ns": [
+        33180000,
+        33154600,
+        32728900,
+        31267000,
+        31263300
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 73278976,
+      "python_ns": [
+        146570500,
+        137483000,
+        136409900,
+        135126500,
+        133578600
+      ],
+      "speedup": 4.197343926447194,
+      "requests_s": 726420.1162493731,
+      "evictions": 240821,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 34300,
+      "elapsed_ns": [
+        32866900,
+        32215200,
+        32965700,
+        32386200,
+        32499100
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 80098304,
+      "python_ns": [
+        136700400,
+        139908700,
+        139266600,
+        143970900,
+        140663400
+      ],
+      "speedup": 4.010557515959536,
+      "requests_s": 676735.9130402379,
+      "evictions": 225454,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 36300,
+      "elapsed_ns": [
+        34885100,
+        33356000,
+        39124600,
+        38833800,
+        33680100
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "always",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 94197760,
+      "python_ns": [
+        151746300,
+        146259600,
+        152023300,
+        147542000,
+        151543300
+      ],
+      "speedup": 4.4025512975826295,
+      "requests_s": 685846.4282705387,
+      "evictions": 193820,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 200,
+      "p99_ns": 35600,
+      "elapsed_ns": [
+        34421700,
+        34427100,
+        33198900,
+        34564700,
+        33936500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 66683904,
+      "python_ns": [
+        76688400,
+        77321300,
+        78517100,
+        77936400,
+        76930800
+      ],
+      "speedup": 5.099643189267978,
+      "requests_s": 1557040.2516801762,
+      "evictions": 84238,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 400,
+      "p99_ns": 5700,
+      "elapsed_ns": [
+        15124300,
+        14758900,
+        17724000,
+        15162100,
+        15311700
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 69697024,
+      "python_ns": [
+        78523600,
+        78197500,
+        80412500,
+        79397900,
+        78853300
+      ],
+      "speedup": 4.9507954845109685,
+      "requests_s": 1482225.598653892,
+      "evictions": 86983,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 400,
+      "p99_ns": 7000,
+      "elapsed_ns": [
+        15755100,
+        15629300,
+        15927400,
+        15965300,
+        16198200
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 71038976,
+      "python_ns": [
+        78383000,
+        80270900,
+        80313600,
+        80061500,
+        79026200
+      ],
+      "speedup": 5.043974875100014,
+      "requests_s": 1487333.597938599,
+      "evictions": 86807,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 300,
+      "p99_ns": 7600,
+      "elapsed_ns": [
+        15614400,
+        15932300,
+        16329300,
+        15872700,
+        15565600
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 71719936,
+      "python_ns": [
+        80125200,
+        79224600,
+        79328100,
+        80735500,
+        80735800
+      ],
+      "speedup": 5.139030882211461,
+      "requests_s": 1514158.3555142225,
+      "evictions": 85221,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 300,
+      "p99_ns": 7200,
+      "elapsed_ns": [
+        16382800,
+        16393700,
+        15591500,
+        14870700,
+        15215000
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 73562624,
+      "python_ns": [
+        78753900,
+        80510500,
+        82651100,
+        80430600,
+        79815800
+      ],
+      "speedup": 5.369019725643336,
+      "requests_s": 1575915.356630286,
+      "evictions": 81110,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 300,
+      "p99_ns": 7700,
+      "elapsed_ns": [
+        14965500,
+        14771300,
+        14980500,
+        15240200,
+        15161700
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 79631872,
+      "python_ns": [
+        79269500,
+        80978400,
+        79003200,
+        81465500,
+        88322700
+      ],
+      "speedup": 5.5458959695921655,
+      "requests_s": 1616820.189706537,
+      "evictions": 68232,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 300,
+      "p99_ns": 6800,
+      "elapsed_ns": [
+        14606600,
+        14865000,
+        14601500,
+        14383500,
+        14565600
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 88222720,
+      "python_ns": [
+        89997800,
+        90738300,
+        91580400,
+        90424100,
+        96247100
+      ],
+      "speedup": 6.376863232906749,
+      "requests_s": 1659111.8326270443,
+      "evictions": 49405,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 300,
+      "p99_ns": 6300,
+      "elapsed_ns": [
+        14261700,
+        14013100,
+        14216400,
+        14229300,
+        14783300
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 94387200,
+      "python_ns": [
+        96539200,
+        98191700,
+        95019600,
+        94201700,
+        94353800
+      ],
+      "speedup": 6.738405242107055,
+      "requests_s": 1674183.7574107167,
+      "evictions": 33269,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 400,
+      "p99_ns": 5400,
+      "elapsed_ns": [
+        14466900,
+        14012000,
+        14101200,
+        14015600,
+        14357000
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 66597376,
+      "python_ns": [
+        80922400,
+        81749200,
+        80142200,
+        80152400,
+        80732000
+      ],
+      "speedup": 5.467647337694881,
+      "requests_s": 1598873.0410283501,
+      "evictions": 83730,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 13900,
+      "elapsed_ns": [
+        15324600,
+        14697400,
+        14765400,
+        14850400,
+        14677400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 69640704,
+      "python_ns": [
+        84295500,
+        83524100,
+        84205200,
+        83249000,
+        85845800
+      ],
+      "speedup": 5.6749314265303505,
+      "requests_s": 1591039.2840053646,
+      "evictions": 86811,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 100,
+      "p99_ns": 15000,
+      "elapsed_ns": [
+        14770100,
+        15084100,
+        14838100,
+        15110700,
+        14754300
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 71138816,
+      "python_ns": [
+        84192400,
+        87057100,
+        84619200,
+        87147600,
+        91046700
+      ],
+      "speedup": 5.745622661184406,
+      "requests_s": 1558088.4245540164,
+      "evictions": 86577,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 15600,
+      "elapsed_ns": [
+        15145400,
+        15285600,
+        15147100,
+        15313100,
+        15151900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 71859712,
+      "python_ns": [
+        90816200,
+        90890100,
+        98768300,
+        88466900,
+        94147000
+      ],
+      "speedup": 5.994084401152783,
+      "requests_s": 1556917.0299341173,
+      "evictions": 84917,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 15500,
+      "elapsed_ns": [
+        15050500,
+        15166000,
+        15163300,
+        15204100,
+        15129200
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 73676288,
+      "python_ns": [
+        91780900,
+        94265300,
+        93917900,
+        99531600,
+        97599500
+      ],
+      "speedup": 6.221557083833837,
+      "requests_s": 1558139.8418627982,
+      "evictions": 80857,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 100,
+      "p99_ns": 15000,
+      "elapsed_ns": [
+        16244400,
+        14980800,
+        15299300,
+        15111500,
+        15151400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 79797248,
+      "python_ns": [
+        116227500,
+        92082200,
+        97917800,
+        107063100,
+        101462000
+      ],
+      "speedup": 6.777643435915592,
+      "requests_s": 1577010.1736127348,
+      "evictions": 67878,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 100,
+      "p99_ns": 14000,
+      "elapsed_ns": [
+        14490000,
+        14970100,
+        15109000,
+        15847900,
+        14881500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 88249856,
+      "python_ns": [
+        90634000,
+        95722600,
+        91052500,
+        92738500,
+        89952400
+      ],
+      "speedup": 6.14206983081946,
+      "requests_s": 1592509.6462588706,
+      "evictions": 49321,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 13600,
+      "elapsed_ns": [
+        14824400,
+        15118900,
+        14562000,
+        15211100,
+        14474900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "second",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 94379520,
+      "python_ns": [
+        93178100,
+        93426900,
+        88389700,
+        91301400,
+        93044800
+      ],
+      "speedup": 6.34836420700713,
+      "requests_s": 1610752.9082659571,
+      "evictions": 33253,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 200,
+      "p99_ns": 11700,
+      "elapsed_ns": [
+        14083600,
+        14656500,
+        14903200,
+        14318000,
+        14787400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 68229120,
+      "python_ns": [
+        71341200,
+        71715100,
+        73302300,
+        72796100,
+        73606300
+      ],
+      "speedup": 5.724088853941419,
+      "requests_s": 1856339.689404364,
+      "evictions": 61325,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 300,
+      "p99_ns": 5100,
+      "elapsed_ns": [
+        12717500,
+        12728100,
+        12685200,
+        12702400,
+        13311200
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 70348800,
+      "python_ns": [
+        73397700,
+        72111800,
+        73058000,
+        73126000,
+        75450600
+      ],
+      "speedup": 5.724372773885475,
+      "requests_s": 1848056.6754080395,
+      "evictions": 61618,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 300,
+      "p99_ns": 5500,
+      "elapsed_ns": [
+        12703200,
+        12967800,
+        12774500,
+        12997400,
+        12649800
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 71346688,
+      "python_ns": [
+        74644700,
+        74802500,
+        73485600,
+        74939600,
+        72586600
+      ],
+      "speedup": 5.664857932123126,
+      "requests_s": 1791633.7805840569,
+      "evictions": 60728,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 300,
+      "p99_ns": 5700,
+      "elapsed_ns": [
+        13322000,
+        13176800,
+        12704500,
+        13250200,
+        12890000
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 72303104,
+      "python_ns": [
+        75258800,
+        77232500,
+        75507800,
+        74772700,
+        73539400
+      ],
+      "speedup": 5.861459858562572,
+      "requests_s": 1838686.563444344,
+      "evictions": 58604,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 300,
+      "p99_ns": 5600,
+      "elapsed_ns": [
+        13178200,
+        13472300,
+        12839600,
+        12744400,
+        12725300
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 75224576,
+      "python_ns": [
+        77180200,
+        77321200,
+        77436000,
+        77918500,
+        77110800
+      ],
+      "speedup": 6.202119211672509,
+      "requests_s": 1893654.39684284,
+      "evictions": 52386,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 300,
+      "p99_ns": 6000,
+      "elapsed_ns": [
+        12378700,
+        13020200,
+        12712500,
+        12466900,
+        12441900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 81383936,
+      "python_ns": [
+        76896400,
+        80943100,
+        78823800,
+        79189700,
+        78740900
+      ],
+      "speedup": 6.359424920127796,
+      "requests_s": 1904669.7001968566,
+      "evictions": 39332,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 300,
+      "p99_ns": 5100,
+      "elapsed_ns": [
+        12394800,
+        12134400,
+        12167700,
+        13880700,
+        16056900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 87774208,
+      "python_ns": [
+        78139600,
+        77347500,
+        83757900,
+        78321100,
+        77004400
+      ],
+      "speedup": 6.262139267997532,
+      "requests_s": 1891954.7046425338,
+      "evictions": 25690,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 400,
+      "p99_ns": 6100,
+      "elapsed_ns": [
+        11949900,
+        13309300,
+        12478100,
+        12295800,
+        13379400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 0,
+      "requests": 23608,
+      "hit_tokens": 90125824,
+      "python_ns": [
+        81115400,
+        80509400,
+        82487800,
+        84838400,
+        81075100
+      ],
+      "speedup": 6.07433090206533,
+      "requests_s": 1767886.2945378844,
+      "evictions": 17918,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 400,
+      "p99_ns": 5300,
+      "elapsed_ns": [
+        13149600,
+        13939700,
+        18669000,
+        13353800,
+        12612800
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 64,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 68080640,
+      "python_ns": [
+        72010900,
+        73601000,
+        72173800,
+        72341700,
+        73259200
+      ],
+      "speedup": 5.586835642463278,
+      "requests_s": 1823208.6866533833,
+      "evictions": 60925,
+      "peak_blocks": 64,
+      "peak_bytes": 5368,
+      "p50_ns": 100,
+      "p99_ns": 11700,
+      "elapsed_ns": [
+        13604800,
+        14012100,
+        12948600,
+        12413300,
+        12223100
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 128,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 70393856,
+      "python_ns": [
+        73061800,
+        75480400,
+        73695600,
+        73764000,
+        74438900
+      ],
+      "speedup": 5.7866371702242825,
+      "requests_s": 1852000.031379194,
+      "evictions": 61484,
+      "peak_blocks": 128,
+      "peak_bytes": 10488,
+      "p50_ns": 200,
+      "p99_ns": 12700,
+      "elapsed_ns": [
+        12747300,
+        12674000,
+        12220700,
+        12749400,
+        12881700
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 256,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 71407104,
+      "python_ns": [
+        73800200,
+        73584800,
+        72765600,
+        76502500,
+        73834600
+      ],
+      "speedup": 5.748171572330963,
+      "requests_s": 1838786.8119542953,
+      "evictions": 60563,
+      "peak_blocks": 256,
+      "peak_bytes": 20728,
+      "p50_ns": 100,
+      "p99_ns": 11400,
+      "elapsed_ns": [
+        13533300,
+        12601600,
+        12817700,
+        12918300,
+        12838900
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 512,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 72418816,
+      "python_ns": [
+        76898700,
+        79139200,
+        79925800,
+        75453300,
+        77577000
+      ],
+      "speedup": 6.02783260035121,
+      "requests_s": 1834371.940511896,
+      "evictions": 58347,
+      "peak_blocks": 512,
+      "peak_bytes": 41208,
+      "p50_ns": 100,
+      "p99_ns": 11700,
+      "elapsed_ns": [
+        12634100,
+        12832800,
+        13962900,
+        12869800,
+        13094800
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 1024,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 75494912,
+      "python_ns": [
+        77316300,
+        84279400,
+        91944400,
+        87464200,
+        84509000
+      ],
+      "speedup": 6.631069332412667,
+      "requests_s": 1852421.455698189,
+      "evictions": 51827,
+      "peak_blocks": 1024,
+      "peak_bytes": 82168,
+      "p50_ns": 200,
+      "p99_ns": 11600,
+      "elapsed_ns": [
+        14352900,
+        14546900,
+        12515100,
+        12625300,
+        12744400
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 2048,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 81514496,
+      "python_ns": [
+        79706700,
+        77122500,
+        81064600,
+        79447000,
+        80317400
+      ],
+      "speedup": 6.056187885603136,
+      "requests_s": 1793757.4081390754,
+      "evictions": 39046,
+      "peak_blocks": 2048,
+      "peak_bytes": 164088,
+      "p50_ns": 200,
+      "p99_ns": 10700,
+      "elapsed_ns": [
+        13634400,
+        12755800,
+        12661900,
+        13161200,
+        13883600
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 4096,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 87774208,
+      "python_ns": [
+        81252400,
+        83520900,
+        82028900,
+        83136200,
+        79830600
+      ],
+      "speedup": 6.949363764211525,
+      "requests_s": 2000033.8873921956,
+      "evictions": 25659,
+      "peak_blocks": 4096,
+      "peak_bytes": 327928,
+      "p50_ns": 200,
+      "p99_ns": 9200,
+      "elapsed_ns": [
+        11799300,
+        11631800,
+        12212100,
+        11803800,
+        11912500
+      ]
+    },
+    {
+      "trace": "toolagent",
+      "policy": "learned",
+      "blocks": 8192,
+      "delay": 1000,
+      "requests": 23608,
+      "hit_tokens": 90109952,
+      "python_ns": [
+        89939600,
+        86420400,
+        88032400,
+        88348600,
+        85537400
+      ],
+      "speedup": 7.466067339496226,
+      "requests_s": 2002205.071664829,
+      "evictions": 17918,
+      "peak_blocks": 8192,
+      "peak_bytes": 655608,
+      "p50_ns": 200,
+      "p99_ns": 8500,
+      "elapsed_ns": [
+        11791000,
+        11791900,
+        11948500,
+        11569600,
+        11317900
+      ]
+    }
+  ]
+}
