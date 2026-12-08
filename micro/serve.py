@@ -207,14 +207,19 @@ def main():
     p.add_argument(
         "--batch-size", type=int, default=0, help="1..16 enables continuous decoding"
     )
+    p.add_argument("--paged", action="store_true")
     a = p.parse_args()
+    if a.paged and (not a.batch_size or a.device != "cuda"):
+        p.error("--paged requires CUDA and --batch-size")
     engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
     from .batch import Scheduler
 
     if a.prefill_chunk < 0 or (a.prefill_chunk and not a.batch_size):
         p.error("Use a nonnegative chunk with --batch-size")
     scheduler = (
-        Scheduler(engine, a.batch_size, a.prefill_chunk) if a.batch_size else None
+        Scheduler(engine, a.batch_size, a.prefill_chunk, a.paged)
+        if a.batch_size
+        else None
     )
     with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)

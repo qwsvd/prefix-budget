@@ -1,0 +1,24 @@
+import json
+import unittest
+from pathlib import Path
+
+
+class PageReports(unittest.TestCase):
+    def test_reuse_and_generation(self):
+        report = json.loads(Path("docs/pages.json").read_text())
+        for mode, runs in report["runs"].items():
+            self.assertEqual(len(runs), 4)
+            for run in runs:
+                self.assertEqual(
+                    [r["tokens"] for r in run["requests"]], report["reference"]
+                )
+                self.assertGreater(run["peak_bytes"], run["decode_bytes"])
+                if mode == "paged":
+                    self.assertGreater(run["reuses"], 0)
+
+    def test_boundary_archive(self):
+        check = json.loads(Path("docs/page-check.json").read_text())
+        self.assertTrue({1, 15, 16, 17, 1024}.issubset(check["lengths"]))
+        self.assertEqual(len(check["results"]), 8)
+        for r in check["results"]:
+            self.assertLess(r["max_abs"], 2e-5)

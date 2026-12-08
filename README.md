@@ -8,6 +8,12 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Paged KV storage with a CUDA attention kernel
+
+On an RTX 3060 Laptop GPU, the optional paged decoder used **19.875 MiB** of private decode KV versus **96 MiB** for four dense slots. Peak PyTorch allocation fell **3.75%** including model weights. Output throughput rose from **64.23 to 74.06 tokens/s** across four alternating HTTP trials. All 64 measured outputs matched uncached generation.
+
+The kernel reads 16-token pages through a device address table. Tests cover page boundaries, recycled storage and mixed sequence lengths. [Implementation and limits](docs/paging.md) · [CUDA source](micro/paged.cu) · [Raw measurements](docs/pages.json)
+
 ## How much should a new prompt interrupt an active stream?
 
 On mixed-length prompts, 256-token prefill slices reduced the P95 gap between streamed tokens from **169.17 to 101.76 ms**. Throughput fell from 38.99 to 37.14 tokens/s and P95 first-token wait rose from 490 to 570 ms. Short prompts favored full prefill for throughput. All 256 measured responses matched uncached generation.

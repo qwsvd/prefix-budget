@@ -277,6 +277,16 @@
           accept=".json"
       /></label>
     </section>
+    <section>
+      <h2>Paged CUDA attention</h2>
+      <p>Four clients on an RTX 3060 Laptop GPU. All 64 measured outputs matched the uncached reference.</p>
+      <div class="metrics">
+        <div>Private decode KV<b>96 → 19.88 MiB</b></div>
+        <div>Peak allocation<b>−3.75%</b></div>
+        <div>Output tokens/s<b>64.23 → 74.06</b></div>
+      </div>
+      <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/paging.md">Dense and paged comparison</a> · <a href="pages.json">HTTP timings</a> · <a href="page-check.json">Numerical checks</a>
+    </section>
     <section id="chunkStudy" hidden>
       <div class="row">
         <h2>Streaming latency by prefill size</h2>

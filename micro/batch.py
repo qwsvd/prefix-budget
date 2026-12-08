@@ -11,8 +11,14 @@ import torch.nn.functional as F
 
 
 class Decoder:
-    def __init__(self, model, size):
+    def __init__(self, model, size, paged=False):
         self.model = model
+        self.pages = None
+        if paged:
+            from .pages import Pages
+
+            self.pages = Pages(model)
+            return
         shape = model.cache.shape
         self.storage = model.cache.new_zeros((*shape[:2], size, *shape[2:]))
 
@@ -42,7 +48,9 @@ class Decoder:
             )
 
         x = weights["model.embed_tokens.weight"][tensor([j.token for j in jobs])]
-        for i, (keys, values) in enumerate(self.storage):
+        if self.pages:
+            self.pages.prepare(jobs, positions)
+        for i in range(m.cache.shape[0]):
             prefix = f"model.layers.{i}."
 
             def linear(x, name, prefix=prefix):
@@ -57,19 +65,23 @@ class Decoder:
                 linear(z, "self_attn." + name + "_proj").view(len(jobs), -1, m.d)
                 for name in "qkv"
             ]
-            keys[slots, :, positions, :] = rotate(k)
-            values[slots, :, positions, :] = v
+            if self.pages:
+                attention = self.pages.attention(i, rotate(q), rotate(k), v)
+            else:
+                keys, values = self.storage[i]
+                keys[slots, :, positions, :] = rotate(k)
+                values[slots, :, positions, :] = v
 
-            def gather(cache):
-                return (
-                    cache[:, :, :end]
-                    .index_select(0, slots)
-                    .repeat_interleave(m.h // m.g, dim=1)
+                def gather(cache):
+                    return (
+                        cache[:, :, :end]
+                        .index_select(0, slots)
+                        .repeat_interleave(m.h // m.g, dim=1)
+                    )
+
+                attention = F.scaled_dot_product_attention(
+                    rotate(q).unsqueeze(2), gather(keys), gather(values), attn_mask=mask
                 )
-
-            attention = F.scaled_dot_product_attention(
-                rotate(q).unsqueeze(2), gather(keys), gather(values), attn_mask=mask
-            )
             x = x + linear(attention.flatten(1), "self_attn.o_proj")
             z = norm(x, prefix + "post_attention_layernorm")
             x = x + linear(
@@ -114,7 +126,7 @@ class Job:
 
 
 class Scheduler:
-    def __init__(self, engine, size, chunk=0):
+    def __init__(self, engine, size, chunk=0, paged=False):
         if chunk < 0:
             raise ValueError("negative chunk")
         self.chunk = chunk
@@ -123,7 +135,7 @@ class Scheduler:
             raise ValueError("batch size must be 1..16")
         self.engine = engine
         self.tokenizer, self.slots = engine.tokenizer, engine.slots
-        self.decoder = Decoder(engine.model, size)
+        self.decoder = Decoder(engine.model, size, paged)
         self.free = list(range(size))
         self.pending = queue.Queue()
         self.histogram = Counter()
@@ -155,6 +167,11 @@ class Scheduler:
         finally:
             job.cancelled.set()
 
+    def recycle(self, slot):
+        if self.decoder.pages:
+            self.decoder.pages.release(slot)
+        self.free.append(slot)
+
     def advance(self, active):
         # Position zero belongs to the prompt currently being filled.
         ready = []
@@ -163,7 +180,7 @@ class Scheduler:
                 continue
             if job.cancelled.is_set():
                 active.remove(job)
-                self.free.append(job.slot)
+                self.recycle(job.slot)
             else:
                 ready.append(job)
         if ready:
@@ -172,7 +189,7 @@ class Scheduler:
                 job.position += 1
                 if not job.emit(token):
                     active.remove(job)
-                    self.free.append(job.slot)
+                    self.recycle(job.slot)
         return any(job.position for job in active)
 
     @torch.inference_mode()
@@ -205,12 +222,17 @@ class Scheduler:
                                 interleave,
                             )
                             job.position = len(job.ids)
-                            self.decoder.storage[
-                                :, :, job.slot, :, : job.position
-                            ].copy_(self.engine.model.cache[:, :, :, : job.position])
+                            if self.decoder.pages:
+                                self.decoder.pages.restore(job)
+                            else:
+                                self.decoder.storage[
+                                    :, :, job.slot, :, : job.position
+                                ].copy_(
+                                    self.engine.model.cache[:, :, :, : job.position]
+                                )
                         if not job.emit(token):
                             active.remove(job)
-                            self.free.append(job.slot)
+                            self.recycle(job.slot)
                 self.advance(active)
         except Exception as error:  # noqa: BLE001 - propagate worker failures to every waiting reader
             with self.guard:
@@ -220,4 +242,6 @@ class Scheduler:
                     if job is not None:
                         active.append(job)
             for job in active:
+                if job.slot >= 0:
+                    self.recycle(job.slot)
                 job.events.put(error)
