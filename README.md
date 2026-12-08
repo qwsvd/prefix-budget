@@ -8,7 +8,13 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
-## Streaming service on an RTX 3060 Laptop GPU
+## Continuous batching on an RTX 3060 Laptop GPU
+
+Four clients generated **58.40 tokens/s** with continuous decoding versus **28.14 tokens/s** with serialized execution. Median first-token latency fell from 823 to 116 ms. P95 gaps between tokens increased from 42 to 85 ms. All 64 measured responses matched the uncached reference token for token.
+
+This paired experiment used eight synthetic prompts, four alternating trials and a shared admission policy. [Run it locally](docs/batching.md) · [Inspect the raw observations](docs/batch.json)
+
+## Earlier serialized service experiment
 
 [Run the service](docs/service.md) · [Per-request timings and generated tokens](docs/service.json)
 

@@ -191,14 +191,24 @@ def main():
     p = parser()
     p.add_argument("--policy", choices=["none", "always", "second"], default="second")
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument(
+        "--batch-size", type=int, default=0, help="1..16 enables continuous decoding"
+    )
     a = p.parse_args()
     engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
-    with server(engine, a.port) as http:
+    from .batch import Scheduler
+
+    scheduler = Scheduler(engine, a.batch_size) if a.batch_size else None
+    with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)
         try:
             http.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if scheduler:
+                scheduler.close()
+            engine.index.close()
 
 
 if __name__ == "__main__":

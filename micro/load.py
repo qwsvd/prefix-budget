@@ -37,9 +37,9 @@ def prompts():
         )
 
 
-def request(url, item):
+def request(url, item, count=6):
     i, prompt = item
-    body = json.dumps({"prompt": prompt, "max_tokens": 6}).encode()
+    body = json.dumps({"prompt": prompt, "max_tokens": count}).encode()
     start = time.perf_counter()
     times = []
     tokens = []
