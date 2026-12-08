@@ -24,7 +24,7 @@ Queueing dominated first-token latency in this short closed-loop run. Each polic
 
 ## Native replay and request lifetimes
 
-The [C++17 cache engine](docs/native.md) supports shared readers, explicit release on cancellation and admission rejection under memory pressure. Across 144 configurations, all 1,440,384 per-request hit counts matched Python. The median of the 144 replay speed ratios was **4.18×** on one Windows laptop. This measures cache bookkeeping only. The physical tensor path uses Python separately.
+The [C++17 cache engine](docs/native.md) supports shared readers, explicit release on cancellation and admission rejection under memory pressure. Across 144 configurations, all 1,440,384 per-request hit counts matched Python. The median of the 144 replay speed ratios was **4.18×** on one Windows laptop. This measures cache bookkeeping only. The standalone tensor microbenchmark uses Python. The HTTP service uses the shared C++ library.
 
 For the 2,048-block learned tool workload with immediate publication, native replay processed 1.90 million trace events/s with an instrumented P99 of 5.1 µs. Peak tracked cache metadata was 160.2 KiB. [Raw samples](docs/native.json) and the [planner](https://qwsvd.github.io/prefix-budget/) expose every configuration.
 
@@ -119,6 +119,6 @@ python -m micro.run
 
 ## Scope and provenance
 
-This is an offline capacity experiment. It omits active decode allocations, concurrent execution, network transfers, scheduler contention and production allocator overhead. No claim of beating GPT, Claude, vLLM or SGLang is supported by these measurements. The next decisive experiment is a paired GPU serving replay with matched model, hardware, arrival schedule and latency targets.
+The offline replay models prefix residency. The HTTP experiment adds physical GPU execution and loopback queueing. Production comparisons still require matched models, hardware, arrival schedules and latency targets across serving engines.
 
 Data comes from the [Mooncake FAST'25 release](https://github.com/kvcache-ai/Mooncake/tree/a2d8a51ebe3bbbd1cf405439054830a8097e6182/FAST25-release). Please credit the upstream authors and observe their terms. The optional tensor path adapts [earlier Qwen inference code](https://github.com/qwsvd/yuxin-decode/tree/cca69da/draftscope) and uses [Qwen weights](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct). Code is MIT licensed. Upstream data and weights remain separately governed. Development used AI coding assistance.
