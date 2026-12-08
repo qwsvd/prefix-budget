@@ -5,7 +5,11 @@ from pathlib import Path
 
 class PageReports(unittest.TestCase):
     def test_reuse_and_generation(self):
-        report = json.loads(Path("docs/pages.json").read_text())
+        for name in ("pages.json", "pages-long.json"):
+            with self.subTest(report=name):
+                self.check_runs(json.loads(Path("docs", name).read_text()))
+
+    def check_runs(self, report):
         for mode, runs in report["runs"].items():
             self.assertEqual(len(runs), 4)
             for run in runs:

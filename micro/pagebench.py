@@ -17,6 +17,7 @@ from .serve import Engine, parser, server
 
 def main():
     p = parser()
+    p.add_argument("--long", action="store_true", help="Extend every second prompt")
     p.add_argument("--out", type=Path, default=Path("local-pages.json"))
     a = p.parse_args()
     if a.device != "cuda":
@@ -26,10 +27,16 @@ def main():
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "capacity": a.capacity,
+        "long": a.long,
         "runs": {"dense": [], "paged": []},
     }
     budgets = [8, 4, 12, 6, 10, 5, 9, 7]
     items = [(i, text + " More detail." * (i % 4)) for i, text in enumerate(prompts())]
+    if a.long:
+        items = [
+            (i, text + (" Additional context for the order." * 85 if i % 2 else ""))
+            for i, text in items
+        ]
     with server(engine, 0) as http, cf.ThreadPoolExecutor(4) as pool:
         thread = threading.Thread(target=http.serve_forever, daemon=True)
         thread.start()

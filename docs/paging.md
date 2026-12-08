@@ -10,6 +10,8 @@ The implementation targets FP32, head dimensions up to 128 and contexts up to 1,
 
 ## Reproduce
 
+The [mixed-length run](pages-long.json) extends every second prompt. Add `--long` to the pagebench command. On this workload, dense and paged throughput were 53.51 and 57.72 tokens/s. Peak private decode storage fell from 96 to 43.5 MiB. Across the four trials, peak PyTorch allocation fell from 2078.06 to 2025.57 MiB. P95 completion fell from 962 to 789 ms. All 64 additional responses matched the reference. The table below covers the original short workload.
+
 Follow the [native library and model setup](service.md). Substitute the compiled DLL path on Windows.
 
 ```sh

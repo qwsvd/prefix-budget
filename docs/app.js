@@ -262,3 +262,19 @@ async function showChunkStudy() {
 showChunkStudy().catch(() => {
   $("chunkStudy").hidden = true;
 });
+
+async function showPaging(){
+  const reports=await Promise.all(["pages.json","pages-long.json"].map(async path=>(await fetch(path)).json()));
+  function render(){
+    const report=reports[$("pageMix").selectedIndex];
+    const peak=(mode,key)=>Math.max(...report.runs[mode].map(r=>r[key]));
+    const modes=["dense","paged"];
+    put("pageKV",modes.map(m=>(peak(m,"decode_bytes")/2**20).toFixed(2)).join(" → "));
+    put("pagePeak",((peak("paged","peak_bytes")/peak("dense","peak_bytes")-1)*100).toFixed(2)+"%");
+    put("pageRate",modes.map(m=>report.summary[m].tokens_s.toFixed(2)).join(" → "));
+    $("pageRaw").href=$("pageMix").value;
+  }
+  $("pageMix").onchange=render;
+  render();
+}
+showPaging().catch(()=>put("pageKV","Report unavailable"));

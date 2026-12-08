@@ -278,14 +278,15 @@
       /></label>
     </section>
     <section>
-      <h2>Paged CUDA attention</h2>
+      <div class="row"><h2>Paged CUDA attention</h2><label>Prompt mix<select id="pageMix"><option value="pages.json">Short prompts</option><option value="pages-long.json">Mixed lengths</option></select></label></div>
       <p>Four clients on an RTX 3060 Laptop GPU. All 64 measured outputs matched the uncached reference.</p>
       <div class="metrics">
-        <div>Private decode KV<b>96 → 19.88 MiB</b></div>
-        <div>Peak allocation<b>−3.75%</b></div>
-        <div>Output tokens/s<b>64.23 → 74.06</b></div>
+        <div>Peak private KV (MiB)<b id="pageKV">—</b></div>
+        <div>Peak allocation change<b id="pagePeak">—</b></div>
+        <div>Output tokens/s<b id="pageRate">—</b></div>
       </div>
-      <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/paging.md">Dense and paged comparison</a> · <a href="pages.json">HTTP timings</a> · <a href="page-check.json">Numerical checks</a>
+      <p>Dense → paged. Memory figures use the highest allocation across four trials.</p>
+      <a href="https://github.com/qwsvd/prefix-budget/blob/main/docs/paging.md">Dense and paged comparison</a> · <a id="pageRaw" href="pages.json">HTTP timings</a> · <a href="page-check.json">Numerical checks</a>
     </section>
     <section id="chunkStudy" hidden>
       <div class="row">

@@ -12,7 +12,7 @@ Large shared prompts can displace useful prefixes before they are reused. Prefix
 
 On an RTX 3060 Laptop GPU, the optional paged decoder used **19.875 MiB** of private decode KV versus **96 MiB** for four dense slots. Peak PyTorch allocation fell **3.75%** including model weights. Output throughput rose from **64.23 to 74.06 tokens/s** across four alternating HTTP trials. All 64 measured outputs matched uncached generation.
 
-The kernel reads 16-token pages through a device address table. Tests cover page boundaries, recycled storage and mixed sequence lengths. [Implementation and limits](docs/paging.md) · [CUDA source](micro/paged.cu) · [Raw measurements](docs/pages.json)
+On mixed lengths, the throughput gain narrowed to **7.9%** and peak private decode storage reached 43.5 MiB. All 128 responses across both workloads matched uncached generation. The kernel reads 16-token pages through a device address table. [Implementation and limits](docs/paging.md) · [CUDA source](micro/paged.cu) · [Short prompts](docs/pages.json) · [Mixed lengths](docs/pages-long.json)
 
 ## How much should a new prompt interrupt an active stream?
 
