@@ -24,6 +24,7 @@ def verify():
             g=2,
         )
         pool = Pages(model)
+        pool.parallel = True
         for trial in range(2):
             sizes = lengths if trial == 0 else lengths[::-1]
             jobs = [

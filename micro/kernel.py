@@ -78,7 +78,14 @@ class Kernel:
             )
         )
 
-    def __call__(self, q, table, positions, layer, groups, kv=None):
+        self.parallel_function = Pointer()
+        check(
+            self.driver.cuModuleGetFunction(
+                c.byref(self.parallel_function), self.module, b"parallel_attention"
+            )
+        )
+
+    def __call__(self, q, table, positions, layer, groups, kv=None, parallel=False):
         q = q.contiguous()
         batch, heads, dim = q.shape
         out = torch.empty_like(q)
@@ -88,7 +95,7 @@ class Kernel:
         if kv is not None:
             key, value = (t.contiguous() for t in kv)
             args.extend([Pointer(key.data_ptr()), Pointer(value.data_ptr())])
-            function = self.append_function
+            function = self.parallel_function if parallel else self.append_function
         pointers = (Pointer * len(args))(*(c.addressof(x) for x in args))
         stream = Pointer(torch.cuda.current_stream().cuda_stream)
         check(

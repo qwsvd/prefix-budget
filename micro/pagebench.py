@@ -17,7 +17,11 @@ from .serve import Engine, parser, server
 
 def main():
     p = parser()
-    p.add_argument(
+    comparison = p.add_mutually_exclusive_group()
+    comparison.add_argument(
+        "--parallel", action="store_true", help="Compare fused and parallel attention"
+    )
+    comparison.add_argument(
         "--fusion",
         action="store_true",
         help="Compare separate KV copies with fused append",
@@ -29,6 +33,8 @@ def main():
         p.error("CUDA required")
     engine = Engine(a.weights, a.library, a.device, a.capacity, "none")
     modes = ["separate", "fused"] if a.fusion else ["dense", "paged"]
+    if a.parallel:
+        modes = ["fused", "parallel"]
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
@@ -54,7 +60,7 @@ def main():
         try:
             reference = [send(item)["tokens"] for item in items]
             report["reference"] = reference
-            for trial in range(4):
+            for trial in range(-1 if a.parallel else 0, 4):
                 for mode in modes[::-1] if trial % 2 else modes:
                     engine.reset("always")
                     gc.collect()
@@ -62,6 +68,7 @@ def main():
                     scheduler = Scheduler(engine, 4, paged=mode != "dense")
                     if scheduler.decoder.pages:
                         scheduler.decoder.pages.fused = mode != "separate"
+                        scheduler.decoder.pages.parallel = mode == "parallel"
                     http.engine = scheduler
                     try:
                         start = time.perf_counter()
@@ -72,6 +79,9 @@ def main():
                         http.engine = engine
                     if [r["tokens"] for r in rows] != reference:
                         raise RuntimeError("Token divergence")
+                    if trial < 0:
+                        del scheduler
+                        continue
                     pages = scheduler.decoder.pages
                     if pages:
                         if pages.live or len(pages.free) != pages.allocated:

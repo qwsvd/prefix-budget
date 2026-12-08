@@ -208,7 +208,14 @@ def main():
         "--batch-size", type=int, default=0, help="1..16 enables continuous decoding"
     )
     p.add_argument("--paged", action="store_true")
+    p.add_argument(
+        "--parallel-attention",
+        action="store_true",
+        help="Experimental CUDA page staging and parallel value reduction",
+    )
     a = p.parse_args()
+    if a.parallel_attention and not a.paged:
+        p.error("--parallel-attention requires --paged")
     if a.paged and (not a.batch_size or a.device != "cuda"):
         p.error("--paged requires CUDA and --batch-size")
     engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
@@ -221,6 +228,8 @@ def main():
         if a.batch_size
         else None
     )
+    if a.parallel_attention:
+        scheduler.decoder.pages.parallel = True
     with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)
         try:

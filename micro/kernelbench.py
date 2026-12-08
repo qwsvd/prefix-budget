@@ -28,8 +28,9 @@ def measure(batch, length):
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
-        for mode in ["separate", "fused"]:
-            pool.fused = mode == "fused"
+        for mode in ["separate", "fused", "parallel"]:
+            pool.fused = mode != "separate"
+            pool.parallel = mode == "parallel"
             for _ in range(5):
                 pool.attention(0, q, k, v)
             graph = torch.cuda.CUDAGraph()
@@ -39,6 +40,9 @@ def measure(batch, length):
             graphs[mode] = graph
             graph.replay()
         torch.testing.assert_close(outputs["separate"], outputs["fused"])
+        torch.testing.assert_close(
+            outputs["fused"], outputs["parallel"], rtol=2e-5, atol=2e-5
+        )
         samples = {mode: [] for mode in graphs}
         for trial in range(12):
             for mode in list(graphs)[:: 1 if trial % 2 == 0 else -1]:
@@ -55,6 +59,7 @@ def measure(batch, length):
         "length": length,
         "samples_us": samples,
         "median_us": medians,
+        "parallel_speedup": medians["fused"] / medians["parallel"],
         "speedup": medians["separate"] / medians["fused"],
     }
 
