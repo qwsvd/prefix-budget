@@ -118,3 +118,26 @@ Run the report command after both clients finish. It checks the trace
 digest, vocabulary, model label, expected trial indices, window starts,
 request signatures and assigned priorities. The client label still relies
 on the operator matching the server setting.
+
+### Separate interval results
+
+The limited server ran first, reversing the original order. Each arm
+completed all 127 eligible requests. The context and length filters
+excluded 17 of 144 records before dispatch.
+
+| From planned arrival | Priority | Priority with limit |
+|---|---:|---:|
+| Short first-text P95 | 2.73 s | 1.14 s |
+| Short first text within 500 ms | 1/14 | 1/14 |
+| Short completion P95 | 42.34 s | 41.90 s |
+| Long first-text P95 | 15.82 s | 17.24 s |
+| Long completion P95 | 33.84 s | 33.97 s |
+
+With 14 short requests, nearest-rank P95 selects the maximum for each
+metric. Earlier first text again coincided with a much smaller change
+in completion time. A useful next measurement is the distribution of
+pauses during generation for each request. Subtracting pooled percentiles
+would mix potentially different requests.
+
+[Priority records](qwen38-holdout-0.json) ·
+[Limited records](qwen38-holdout-1664.json)
