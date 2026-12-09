@@ -43,15 +43,7 @@ def workloads(base, model, ids, trace, trial, priorities):
     yield {"workload": "mixed", "requests": mixed, "summary": request_summary(mixed)}
 
     start = 1000 + trial * 48
-    arrivals, excluded = window(trace, start, 48, 1.0, 16448, ids)
-    measured = run_burst(base, model, arrivals, priorities) if arrivals else []
-    yield {
-        "workload": "trace",
-        "start": start,
-        "ineligible": len(excluded),
-        "requests": sorted(measured + excluded, key=lambda row: row["index"]),
-        "summary": request_summary(measured),
-    }
+    yield trace_run(base, model, ids, trace, start, priorities)
 
     short, jobs = plan(ids, 42 + trial)
     measured, outcomes = replay(base, model, short, jobs, priorities)
@@ -67,6 +59,18 @@ def workloads(base, model, ids, trace, trial, priorities):
     }
 
 
+def trace_run(base, model, ids, trace, start, priorities):
+    arrivals, excluded = window(trace, start, 48, 1.0, 16448, ids)
+    measured = run_burst(base, model, arrivals, priorities) if arrivals else []
+    return {
+        "workload": "trace",
+        "start": start,
+        "ineligible": len(excluded),
+        "requests": sorted(measured + excluded, key=lambda row: row["index"]),
+        "summary": request_summary(measured),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
@@ -76,7 +80,13 @@ def main():
     parser.add_argument("--prefill-cap", type=int, default=0)
     parser.add_argument("--ordinary-prefill-limit", type=int)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--trace-only-start", type=int)
+    parser.add_argument("--trials", type=int, default=TRIALS)
     args = parser.parse_args()
+    if args.trials < 1 or (
+        args.trace_only_start is not None and args.trace_only_start < 0
+    ):
+        parser.error("Expected positive trials and a nonnegative trace start")
     if args.prefill_cap < 0 or (args.prefill_cap and args.policy != "fcfs"):
         parser.error("A nonzero --prefill-cap describes an FCFS server")
     if args.ordinary_prefill_limit is not None and (
@@ -98,17 +108,21 @@ def main():
         "model": args.model,
         "corpus_ids": ids,
         "trace_sha256": hashlib.sha256(args.trace.read_bytes()).hexdigest(),
-        "trials": TRIALS,
+        "trials": args.trials,
         "runs": [],
     }
     warmup = run_burst(base, args.model, [("short", 0, 0, ids * 2, 8)])
     if warmup[0]["status"] != "completed":
         raise RuntimeError(f"Warmup failed: {warmup[0]}")
-    for trial in range(TRIALS):
+    for trial in range(args.trials):
         for arm in arms[:: 1 if trial % 2 == 0 else -1]:
-            for run in workloads(
-                base, args.model, ids, args.trace, trial, PRIORITIES[arm]
-            ):
+            inputs = (base, args.model, ids, args.trace)
+            if args.trace_only_start is None:
+                runs = workloads(*inputs, trial, PRIORITIES[arm])
+            else:
+                start = args.trace_only_start + trial * 48
+                runs = [trace_run(*inputs, start, PRIORITIES[arm])]
+            for run in runs:
                 run.update(trial=trial, arm=arm)
                 result["runs"].append(run)
                 temporary = args.out.with_suffix(".tmp")

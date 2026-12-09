@@ -96,3 +96,25 @@ two matched priority arms.
 python -m cachelab.priority_report docs/qwen38-priority-fcfs.json \
   local-budget-0.json local-budget-1664.json
 ```
+
+## Replay a separate trace interval
+
+Use the same server commands above, starting with the limited arm.
+Run the client once per server. Set LIMIT to 1664 for the first process
+and 0 for the second. The first record index is zero-based. Three
+consecutive windows of 48 records cover indices 2000 through 2143.
+These windows are disjoint from the original 1000 through 1143 interval
+of the same trace. The workloads replay timing and lengths with synthetic
+token content.
+
+```sh
+python -m cachelab.priority_serving raw/toolagent.jsonl --policy priority \
+  --ordinary-prefill-limit "$LIMIT" --trace-only-start 2000 --trials 3 \
+  --out "qwen38-holdout-$LIMIT.json"
+python -m cachelab.priority_report qwen38-holdout-0.json qwen38-holdout-1664.json
+```
+
+Run the report command after both clients finish. It checks the trace
+digest, vocabulary, model label, expected trial indices, window starts,
+request signatures and assigned priorities. The client label still relies
+on the operator matching the server setting.

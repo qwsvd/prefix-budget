@@ -88,3 +88,19 @@ class ArchivedBudgetStudy(unittest.TestCase):
         self.assertTrue(
             all(row["max_ordinary_prefill"] <= row["limit"] for row in counters)
         )
+        self.assertEqual(
+            summarize_study([control, reserved])["reserved"], summary["reserved"]
+        )
+        for report in (control, reserved):
+            report["runs"] = [
+                run for run in report["runs"] if run["workload"] == "trace"
+            ]
+        summarize_study([control, reserved])
+        reserved["runs"][0]["start"] += 48
+        with self.assertRaisesRegex(ValueError, "Trace window"):
+            summarize_study([control, reserved])
+        reserved["runs"][0]["start"] -= 48
+        for report in (control, reserved):
+            report["runs"].pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            summarize_study([control, reserved])

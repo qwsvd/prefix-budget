@@ -26,23 +26,36 @@ def arrival_signature(rows):
 def summarize_study(reports):
     arms = defaultdict(dict)
     for report in reports:
+        for field in ("model", "trace_sha256", "corpus_ids", "trials"):
+            if report.get(field) != reports[0].get(field):
+                raise ValueError(f"Mismatched {field}")
         for run in report["runs"]:
             label = run["arm"]
             key = run["workload"], run["trial"]
             if key in arms[label]:
                 raise ValueError(f"Repeated trial {label} {key}")
             arms[label][key] = run
-    if "fcfs" not in arms:
-        raise ValueError("Expected the native FCFS control")
-    control = arms["fcfs"]
+    if "fcfs" in arms:
+        control = arms["fcfs"]
+    elif set(arms) == {"short_first", "reserved"}:
+        control = arms["short_first"]
+    else:
+        raise ValueError("Expected FCFS or matched priority arms")
     result = {}
     for label, runs in arms.items():
         if runs.keys() != control.keys():
             raise ValueError(f"Missing or extra trial in {label}")
         policy = PRIORITIES[label]
+        if "trials" in reports[0]:
+            expected_trials = set(range(reports[0]["trials"]))
+            for workload in {key[0] for key in runs}:
+                if {i for kind, i in runs if kind == workload} != expected_trials:
+                    raise ValueError(f"Incomplete {workload} trials in {label}")
         workloads = defaultdict(list)
         for key, run in sorted(runs.items()):
             reference = control[key]
+            if run.get("start") != reference.get("start"):
+                raise ValueError(f"Trace window differs in {label} {key}")
             if arrival_signature(run["requests"]) != arrival_signature(
                 reference["requests"]
             ):
