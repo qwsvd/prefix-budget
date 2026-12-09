@@ -57,8 +57,9 @@ The public windows include 144 arrivals per arm. The context rule excludes
 13, leaving 10 short and 121 long requests. All eligible requests completed
 in each workload and arm. A P95 with just 10 short trace requests is the
 maximum in that sample. These bursts and scripted jobs do not establish
-production tail percentiles or long-run fairness. No combined priority and
-prefill-cap arm was tested.
+production tail percentiles or long-run fairness. The
+[follow-up experiment](qwen38-budget.md) tests priority with a step-level
+aggregate prefill limit.
 
 [FCFS records](qwen38-priority-fcfs.json) ·
 [Equal and short-first records](qwen38-priority-priority.json) ·

@@ -12,6 +12,8 @@ Large shared prompts can displace useful prefixes before they are reused. Prefix
 
 The [Qwen3.8-27B-FP8 baseline](docs/qwen38-baseline.md) found that 72 of 72 short requests met 500 ms on their own and 9 of 72 met it alongside long prefills on one RTX PRO 6000. The short-request P95 rose from 189 ms to 13.63 seconds. [Native short-request priority](docs/qwen38-priority.md) reduced mixed first-text P95 to 3.53 seconds with 9 of 72 still meeting 500 ms. [Research protocol and kernel checks](docs/agent-serving.md)
 
+A [per-step cap on competing prefill](docs/qwen38-budget.md) cut short-request completion P95 from 14.82 to 7.12 seconds in a fixed mixed burst against matched native priority. Long-request P95 rose from 16.02 to 16.48 seconds. The public trace showed a smaller short-request gain and a larger long-request penalty.
+
 ## Startup cost of CUDA Graphs
 
 Across nine isolated processes, prewarming cut the first eight-request burst from **948 to 579 ms** versus lazy capture. Preparation took another 496 ms. After traffic, both graph modes retained about 32.5 MiB more PyTorch allocations than eager decode. [Startup tradeoffs and raw runs](docs/startup.md)

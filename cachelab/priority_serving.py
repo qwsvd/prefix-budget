@@ -15,6 +15,7 @@ PRIORITIES = {
     "fcfs_cap": None,
     "equal": {"short": 0, "long": 0},
     "short_first": {"short": -1, "long": 0},
+    "reserved": {"short": -1, "long": 0},
 }
 TRIALS = 3
 
@@ -73,19 +74,27 @@ def main():
     parser.add_argument("--model", default="qwen38")
     parser.add_argument("--policy", choices=("fcfs", "priority"), required=True)
     parser.add_argument("--prefill-cap", type=int, default=0)
+    parser.add_argument("--ordinary-prefill-limit", type=int)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.prefill_cap < 0 or (args.prefill_cap and args.policy != "fcfs"):
         parser.error("A nonzero --prefill-cap describes an FCFS server")
+    if args.ordinary_prefill_limit is not None and (
+        args.ordinary_prefill_limit < 0 or args.policy != "priority"
+    ):
+        parser.error("--ordinary-prefill-limit describes a priority server")
     base = args.base.rstrip("/")
     ids = tokenize(base, args.model)
     if args.policy == "fcfs":
         arms = ["fcfs_cap" if args.prefill_cap else "fcfs"]
+    elif args.ordinary_prefill_limit is not None:
+        arms = ["reserved" if args.ordinary_prefill_limit else "short_first"]
     else:
         arms = ["equal", "short_first"]
     result = {
         "engine_policy": args.policy,
         "prefill_cap": args.prefill_cap,
+        "ordinary_prefill_limit": args.ordinary_prefill_limit,
         "model": args.model,
         "corpus_ids": ids,
         "trace_sha256": hashlib.sha256(args.trace.read_bytes()).hexdigest(),
