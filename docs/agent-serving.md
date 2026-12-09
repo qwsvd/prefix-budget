@@ -54,3 +54,26 @@ vllm serve /path/to/qwen38-fp8 --host 127.0.0.1 --port 8765 \
   --gpu-memory-utilization 0.85 --no-enable-prefix-caching
 python -m cachelab.mixed_serving --model qwen38 --out local-mixed-serving.json
 ```
+
+## Replaying published arrival times
+
+[Trace replay](../cachelab/trace_serving.py) accepts a contiguous window of the
+pinned Mooncake files. It maps each parent-qualified 512-token prefix block
+to synthetic token IDs. Requests sharing a complete upstream prefix get the
+same IDs there. Partial tails use a per-request synthetic seed. Original text,
+session boundaries and model answers are unavailable. The test preserves
+input and requested output lengths and arrival offsets at 1×. Cases exceeding
+the server context are reported separately without truncation. A published
+result should report dispatch lag and failed requests alongside the latency
+of completed requests.
+
+```sh
+python -m cachelab.data
+python -m cachelab.trace_serving raw/toolagent.jsonl --start 1000 --count 48 \
+  --context 16448 --out local-toolagent.json
+```
+
+The pinned tool trace window above contains 45 eligible and three ineligible
+requests. Eligible requests total 254,950 input tokens and 3,360 requested
+output tokens and arrive over six seconds. These are workload properties
+verified offline. They are not inference performance measurements.
