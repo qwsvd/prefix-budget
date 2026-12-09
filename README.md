@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Choosing a queue timeout
+
+[Compare three arrival rates](docs/queue-policy.md) across 576 measured requests. Set a first-token deadline and a rejection limit, choose on earlier bursts and check later outcomes. The offline selector runs with standard Python.
+
 ## Serving under overload
 
 With 96 requests arriving on a fixed schedule, a 200 ms queue budget increased the number receiving a first token within 400 ms from **48 to 68**. It rejected 28 requests. At a 600 ms target, waiting won **78 to 68**. Queue expiry is optional and disabled by default. [All arrivals, latency targets and reproduction](docs/overload.md)

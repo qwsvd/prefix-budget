@@ -14,11 +14,11 @@ from .load import percentile, prompts, request
 from .serve import Engine, parser, server
 
 
-def replay(url, items):
+def replay(url, items, interval_ms=45):
     origin = time.perf_counter() + 0.1
 
     def send(i):
-        due = origin + i * 0.045
+        due = origin + i * interval_ms / 1000
         time.sleep(max(0, due - time.perf_counter()))
         start = time.perf_counter()
         try:
@@ -59,7 +59,10 @@ def summarize(trials):
 def main():
     p = parser()
     p.add_argument("--out", type=Path, default=Path("local-overload.json"))
+    p.add_argument("--interval-ms", type=int, default=45)
     a = p.parse_args()
+    if a.interval_ms <= 0:
+        p.error("interval must be positive")
     if a.device != "cuda":
         p.error("CUDA required")
     engine = Engine(a.weights, a.library, a.device, a.capacity, "none")
@@ -77,7 +80,7 @@ def main():
                     scheduler = Scheduler(engine, 4, paged=True, queue_ms=budget)
                     http.engine = scheduler
                     try:
-                        rows = replay(url, items)
+                        rows = replay(url, items, a.interval_ms)
                     finally:
                         scheduler.close()
                         http.engine = engine
@@ -98,7 +101,7 @@ def main():
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "capacity": a.capacity,
-        "interval_ms": 45,
+        "interval_ms": a.interval_ms,
         "reference": reference,
         "runs": runs,
         "summary": {k: summarize(v) for k, v in runs.items()},
