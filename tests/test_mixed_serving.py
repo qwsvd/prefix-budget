@@ -42,4 +42,17 @@ class MixedServingTests(unittest.TestCase):
         summary = summarize(rows)["short"]
         self.assertEqual(summary["offered"], 3)
         self.assertEqual(summary["completed"], 1)
-        self.assertEqual(summary["first_visible_within_500_ms"], 1)
+        self.assertEqual(summary["met_deadline"], 1)
+
+    def test_dispatch_lag_consumes_deadline_budget(self):
+        row = {
+            "kind": "short",
+            "status": "completed",
+            "first_visible_ms": 90,
+            "from_arrival_first_visible_ms": 520,
+            "dispatch_lag_ms": 430,
+        }
+        summary = summarize([row], 500)["short"]
+        self.assertEqual(summary["first_visible_p95_ms"], 90)
+        self.assertEqual(summary["from_arrival_first_visible_p95_ms"], 520)
+        self.assertEqual(summary["met_deadline"], 0)

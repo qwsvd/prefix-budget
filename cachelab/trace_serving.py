@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 from .data import read
+from .load_metrics import positive_ms
 from .mixed_serving import run_burst, summarize, tokenize
 
 TRACE_BLOCK = 512
@@ -81,6 +82,7 @@ def main():
     parser.add_argument("--count", type=int, default=48)
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--context", type=int, default=16448)
+    parser.add_argument("--deadline-ms", type=positive_ms, default=500)
     parser.add_argument("--base", default="http://127.0.0.1:8765")
     parser.add_argument("--model", default="qwen38")
     parser.add_argument("--out", type=Path, default=Path("local-trace-serving.json"))
@@ -100,7 +102,7 @@ def main():
         "context": args.context,
         "corpus_ids": ids,
         "ineligible": len(excluded),
-        "summary": summarize(measured),
+        "summary": summarize(measured, args.deadline_ms),
         "requests": sorted(measured + excluded, key=lambda r: r["index"]),
     }
     args.out.write_text(json.dumps(report, indent=2) + "\n")

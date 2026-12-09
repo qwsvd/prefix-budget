@@ -104,3 +104,10 @@ shape. It does not measure the production quantization path.
 ```sh
 python -m micro.fp8_projection --out local-fp8.json
 ```
+
+The client reports first-visible-text time measured both from dispatch and
+from the planned arrival. The deadline counter uses planned arrival, so
+slow client dispatch consumes the response budget and failures count as
+misses. Set --deadline-ms to the same value in both arms. Latency quantiles
+are conditional on completion, so read them together with offered,
+completed and deadline-hit counts.

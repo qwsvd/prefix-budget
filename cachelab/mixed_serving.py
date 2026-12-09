@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 from .external import parse_stream
+from .load_metrics import nearest_rank, positive_ms
 
 SHORT_COUNT = 24
 SHORT_INTERVAL = 0.10
@@ -74,7 +75,7 @@ def run_burst(base, model, arrivals):
             "index": index,
             "input_tokens": len(tokens),
             "due_ms": offset * 1000,
-            "dispatch_lag_ms": (dispatched - due) * 1000,
+            "dispatch_lag_ms": max(0, (dispatched - due) * 1000),
             "prompt_sha256": hashlib.sha256(json.dumps(tokens).encode()).hexdigest(),
         }
         body = {
@@ -100,34 +101,40 @@ def run_burst(base, model, arrivals):
             row.update(
                 status="completed",
                 first_visible_ms=first,
+                from_arrival_first_visible_ms=first + row["dispatch_lag_ms"],
                 output_tokens=limit,
                 answer_sha256=hashlib.sha256(result["text"].encode("utf8")).hexdigest(),
             )
+        except urllib.error.HTTPError as exc:
+            with exc:
+                row.update(status="failed", error=str(exc), http_status=exc.code)
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             row.update(status="failed", error=str(exc))
         row["elapsed_ms"] = (time.perf_counter() - dispatched) * 1000
+        row["from_arrival_elapsed_ms"] = row["elapsed_ms"] + row["dispatch_lag_ms"]
         return row
 
     with cf.ThreadPoolExecutor(len(arrivals)) as pool:
         return list(pool.map(send, arrivals))
 
 
-def summarize(rows):
+def summarize(rows, deadline_ms=500):
     result = {}
     for kind in ("short", "long"):
         offered = [row for row in rows if row["kind"] == kind]
         if not offered:
             continue
         completed = [r for r in offered if r["status"] == "completed"]
-        first = sorted(r["first_visible_ms"] for r in completed)
+        first = [r["first_visible_ms"] for r in completed]
+        from_arrival = [r["from_arrival_first_visible_ms"] for r in completed]
         result[kind] = {
             "offered": len(offered),
             "completed": len(completed),
             "first_visible_p50_ms": statistics.median(first) if first else None,
-            "first_visible_p95_ms": first[(95 * len(first) + 99) // 100 - 1]
-            if first
-            else None,
-            "first_visible_within_500_ms": sum(t <= 500 for t in first),
+            "first_visible_p95_ms": nearest_rank(first, 95),
+            "from_arrival_first_visible_p95_ms": nearest_rank(from_arrival, 95),
+            "deadline_ms": deadline_ms,
+            "met_deadline": sum(t <= deadline_ms for t in from_arrival),
             "max_dispatch_lag_ms": max(r["dispatch_lag_ms"] for r in offered),
         }
     return result
@@ -139,6 +146,7 @@ def main():
     parser.add_argument("--model", default="qwen38")
     parser.add_argument("--long-tokens", type=int, default=16384)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--deadline-ms", type=positive_ms, default=500)
     parser.add_argument("--out", type=Path, default=Path("local-mixed-serving.json"))
     args = parser.parse_args()
     if args.long_tokens <= 512 or args.pairs <= 0:
@@ -159,7 +167,7 @@ def main():
             rows = run_burst(
                 base, args.model, workload(ids, trial, mixed, args.long_tokens)
             )
-            summary = summarize(rows)
+            summary = summarize(rows, args.deadline_ms)
             report["runs"].append(
                 {"trial": trial, "mixed": mixed, "summary": summary, "requests": rows}
             )
