@@ -24,6 +24,26 @@ class Decoder:
         shape = model.cache.shape
         self.storage = model.cache.new_zeros((*shape[:2], size, *shape[2:]))
 
+    @torch.inference_mode()
+    def prewarm(self, size):
+        """Run before admitting requests. Position zero reads only the new KV."""
+        if (
+            self.graphs is None
+            or not self.pages
+            or self.pages.live
+            or not 1 <= size <= 16
+        ):
+            raise ValueError("Prewarm requires idle paged graphs and 1..16 slots")
+        for batch in range(1, size + 1):
+            jobs = [Job([], 1, slot=i) for i in range(batch)]
+            try:
+                self.step(jobs)
+            finally:
+                for job in jobs:
+                    if job.slot in self.pages.live:
+                        self.pages.release(job.slot)
+        self.replays.clear()
+
     def step(self, jobs):
         m = self.model
         positions = torch.tensor([j.position for j in jobs], device=m.device)

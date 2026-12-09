@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Startup cost of CUDA Graphs
+
+Across nine isolated processes, prewarming cut the first eight-request burst from **948 to 579 ms** versus lazy capture. Preparation took another 496 ms. After traffic, both graph modes retained about 32.5 MiB more PyTorch allocations than eager decode. [Startup tradeoffs and raw runs](docs/startup.md)
+
 ## CUDA Graph replay with dynamic KV pages
 
 On one RTX 3060 Laptop GPU, warm HTTP throughput increased from **90.05 to 130.81 tokens/s** on short prompts and **61.20 to 74.35** on mixed lengths. First use was slower, and mixed median first-token wait rose by 9.1 ms. Replay is optional. [Implementation, cold costs, correctness and raw trials](docs/graphs.md)

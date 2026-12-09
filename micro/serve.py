@@ -255,7 +255,14 @@ def main():
         action="store_true",
         help="Capture one decode graph per active batch size",
     )
+    p.add_argument(
+        "--prewarm-graphs",
+        action="store_true",
+        help="Capture all batch sizes before listening",
+    )
     a = p.parse_args()
+    if a.prewarm_graphs and not a.cuda_graphs:
+        p.error("--prewarm-graphs requires --cuda-graphs")
     if a.cuda_graphs and not a.paged:
         p.error("--cuda-graphs requires --paged")
     if a.tiled_attention and (not a.paged or a.parallel_attention):
@@ -285,6 +292,13 @@ def main():
         scheduler.decoder.pages.parallel = True
     if a.tiled_attention:
         scheduler.decoder.pages.tiled = True
+    if a.prewarm_graphs:
+        try:
+            scheduler.decoder.prewarm(a.batch_size)
+        except Exception:
+            scheduler.close()
+            engine.index.close()
+            raise
     with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)
         try:
