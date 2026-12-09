@@ -40,16 +40,18 @@ def project(
     )
 
 
-def read_projection(shard):
-    # Read just the gate projection and its scales from a checksum-verified shard.
+def read_projection(shard, projection="gate"):
+    # Read one projection and its scales from a checksum-verified shard.
     with shard.open("rb") as src:
         length = int.from_bytes(src.read(8), "little")
         if not 0 < length <= 16 * 2**20:
             raise ValueError("Invalid safetensors header size")
         header = json.loads(src.read(length))
-        names = [key for key in header if key.endswith(".mlp.gate_proj.weight")]
+        names = [
+            key for key in header if key.endswith(f".mlp.{projection}_proj.weight")
+        ]
         if len(names) != 1:
-            raise ValueError("Expected one gate projection")
+            raise ValueError(f"Expected one {projection} projection")
         name = names[0]
 
         def read(name, dtype, label):

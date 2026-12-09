@@ -134,3 +134,28 @@ SHA-256 eb0a8139a36138639a37219c158b9415412b68d316235061a72e57da5509c188.
 ```sh
 python -m micro.fp8_block /path/to/layers-56.safetensors
 ```
+
+## Fused gate and up projections
+
+Using the same verified Qwen3.8 shard, the [Triton implementation](../micro/fp8_swiglu.py)
+computes gate and up projections with shared activation reads, applies SiLU,
+and multiplies the result before writing to global memory. The comparison calls
+the existing block-scaled Triton projection twice and uses PyTorch for SiLU and
+the elementwise multiply. Both use the same resident weights and prequantized
+synthetic activations. Maximum output difference was below 1e-6.
+
+| Input rows | Separate eager | Fused eager | Separate graph | Fused graph |
+|---:|---:|---:|---:|---:|
+| 1 | 164.61 µs | 129.94 µs | 155.56 µs | 126.81 µs |
+| 17 | 184.08 µs | 136.85 µs | 177.28 µs | 134.18 µs |
+| 64 | 187.00 µs | 139.99 µs | 180.63 µs | 137.14 µs |
+
+Each [timing series](fp8-swiglu.json) reports twelve alternating CUDA event
+samples, with sixteen calls per sample and five warmup calls. Graph replay
+reduces manual dispatch overhead. Quantization, down projection, differences
+from production engine kernels, and service throughput are outside this
+comparison.
+
+```sh
+python -m micro.fp8_swiglu /path/to/layers-56.safetensors
+```
