@@ -85,6 +85,25 @@ class Batch(unittest.TestCase):
             self.assertIsNone(model.forward(sequence[:3], cache_only=True))
             self.assertIsNone(model.forward(sequence[3:6], cache_only=True))
             torch.testing.assert_close(model.forward(sequence[6:], last=True), expected)
+            model.pos = 0
+            baseline = model.forward(sequence)
+            model.pack_projections()
+            self.assertEqual(
+                model.w["model.layers.0.self_attn.qkv.weight"].data_ptr(),
+                model.w["model.layers.0.self_attn.q_proj.weight"].data_ptr(),
+            )
+            for grouped in (False, True):
+                model.grouped_prefill = grouped
+                model.pos = 0
+                actual = torch.cat(
+                    [
+                        model.forward(sequence[:3]),
+                        model.forward(sequence[3:6]),
+                        model.forward(sequence[6:]),
+                    ]
+                )
+                torch.testing.assert_close(actual, baseline, rtol=2e-5, atol=2e-5)
+            model.grouped_prefill = False
             decoder = Decoder(model, 4)
             decoder.storage.fill_(19)
             jobs = []
@@ -182,3 +201,21 @@ class OverloadArchive(unittest.TestCase):
             self.assertEqual(
                 summary["first_within_400_ms"], sum(t <= 400 for t in first)
             )
+
+
+class ProjectionArchive(unittest.TestCase):
+    def test_phase_samples_and_tokens(self):
+        for name in ("packed", "packed-long", "grouped", "grouped-long"):
+            report = json.loads(Path("docs", name + ".json").read_text())
+            for trials in report["runs"].values():
+                self.assertEqual(len(trials), 4)
+                for trial in trials:
+                    self.assertEqual(
+                        [r["tokens"] for r in trial["requests"]], report["reference"]
+                    )
+                    phases = trial["worker_ms"]
+                    self.assertEqual(len(phases["prefill"]), 8)
+                    self.assertTrue(phases["decode"])
+                    self.assertTrue(
+                        all(t > 0 for times in phases.values() for t in times)
+                    )

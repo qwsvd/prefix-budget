@@ -15,6 +15,16 @@ from .load import prompts, request
 from .serve import Engine, parser, server
 
 
+def timed(fn, samples):
+    def call(*args, **kwargs):
+        start = time.perf_counter()
+        result = fn(*args, **kwargs)
+        samples.append((time.perf_counter() - start) * 1000)
+        return result
+
+    return call
+
+
 def main():
     p = parser()
     comparison = p.add_mutually_exclusive_group()
@@ -29,6 +39,14 @@ def main():
     comparison.add_argument(
         "--tiled", action="store_true", help="Compare parallel and tiled attention"
     )
+    comparison.add_argument(
+        "--grouped",
+        action="store_true",
+        help="Compare expanded and grouped prefill with tiled decode",
+    )
+    comparison.add_argument(
+        "--packed", action="store_true", help="Compare separate and packed projections"
+    )
     p.add_argument("--long", action="store_true", help="Extend every second prompt")
     p.add_argument("--out", type=Path, default=Path("local-pages.json"))
     a = p.parse_args()
@@ -40,6 +58,12 @@ def main():
         modes = ["fused", "parallel"]
     if a.tiled:
         modes = ["parallel", "tiled"]
+    if a.grouped:
+        modes = ["expanded", "grouped"]
+    if a.packed:
+        engine.model.pack_projections()
+        engine.model.packed = False
+        modes = ["expanded", "packed"]
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
@@ -65,8 +89,12 @@ def main():
         try:
             reference = [send(item)["tokens"] for item in items]
             report["reference"] = reference
-            for trial in range(-1 if a.parallel or a.tiled else 0, 4):
+            for trial in range(
+                -1 if a.parallel or a.tiled or a.grouped or a.packed else 0, 4
+            ):
                 for mode in modes[::-1] if trial % 2 else modes:
+                    engine.model.packed = mode == "packed"
+                    engine.model.grouped_prefill = mode == "grouped"
                     engine.reset("always")
                     gc.collect()
                     torch.cuda.reset_peak_memory_stats()
@@ -74,7 +102,14 @@ def main():
                     if scheduler.decoder.pages:
                         scheduler.decoder.pages.fused = mode != "separate"
                         scheduler.decoder.pages.parallel = mode == "parallel"
-                        scheduler.decoder.pages.tiled = mode == "tiled"
+                        scheduler.decoder.pages.tiled = (
+                            mode == "tiled" or a.grouped or a.packed
+                        )
+                    phases = {"prefill": [], "decode": []}
+                    original_prefill = engine.prefill
+                    original_step = scheduler.decoder.step
+                    engine.prefill = timed(original_prefill, phases["prefill"])
+                    scheduler.decoder.step = timed(original_step, phases["decode"])
                     http.engine = scheduler
                     try:
                         start = time.perf_counter()
@@ -82,6 +117,9 @@ def main():
                         seconds = time.perf_counter() - start
                     finally:
                         scheduler.close()
+                        engine.prefill = original_prefill
+                        scheduler.decoder.step = original_step
+                        del original_step
                         http.engine = engine
                     if [r["tokens"] for r in rows] != reference:
                         raise RuntimeError("Token divergence")
@@ -99,6 +137,7 @@ def main():
                         del storage
                     result = {
                         "seconds": seconds,
+                        "worker_ms": phases,
                         "requests": rows,
                         "decode_bytes": payload,
                         "peak_bytes": torch.cuda.max_memory_allocated(),

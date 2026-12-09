@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Faster full requests with packed projections
+
+Packing QKV and gate/up projections raised HTTP throughput by **11.5% on mixed lengths** and **4.1% on short prompts** in paired laptop trials. Short first-token latency rose by 2 ms. A separate grouped prefill experiment lost throughput on both workloads. [Worker timings, raw requests and reproduction](docs/projections.md)
+
 ## Tiled CUDA decode
 
 The [new page-wise kernel](docs/tiled.md) beat both dense PyTorch SDPA layouts in all 12 tested shapes on one RTX 3060 Laptop GPU. At batch four and 1,024 tokens, single-layer time fell from 270.77 to 56.91 microseconds versus the previous parallel kernel. Mixed-length HTTP throughput changed by only +1.7%, with considerable trial variation. All 64 responses matched the reference.

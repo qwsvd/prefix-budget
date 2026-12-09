@@ -22,11 +22,50 @@ class Qwen:
         self.cache = torch.empty(
             c["num_hidden_layers"], 2, self.g, capacity, d, device=device
         )
+        self.packed = False
+        self.grouped_prefill = False
         self.pos = 0
         self.idx = torch.arange(capacity, device=device)
         freq = c["rope_theta"] ** (-torch.arange(0, d, 2, device=device).float() / d)
         angle = torch.outer(self.idx.float(), freq).repeat(1, 2)
         self.cos, self.sin = angle.cos(), angle.sin()
+
+    def pack_projections(self):
+        # Keep the original names as views so either path uses the same storage.
+        for i in range(len(self.cache)):
+            prefix = f"model.layers.{i}."
+            for name, parts in (
+                (
+                    "self_attn.qkv",
+                    ("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"),
+                ),
+                ("mlp.gate_up", ("mlp.gate_proj", "mlp.up_proj")),
+            ):
+                for suffix in (".weight", ".bias"):
+                    keys = [prefix + part + suffix for part in parts]
+                    if not any(k in self.w for k in keys):
+                        continue
+                    tensors = [self.w[k] for k in keys]
+                    packed = torch.cat(tensors)
+                    self.w[prefix + name + suffix] = packed
+                    self.w.update(
+                        zip(keys, packed.split([len(t) for t in tensors]), strict=True)
+                    )
+        self.packed = True
+
+    def projections(self, linear, z):
+        if self.packed:
+            return linear(z, "self_attn.qkv").split(
+                (self.h * self.d, self.g * self.d, self.g * self.d), dim=-1
+            )
+        return tuple(linear(z, "self_attn." + a + "_proj") for a in "qkv")
+
+    def mlp(self, linear, z):
+        if self.packed:
+            gate, up = linear(z, "mlp.gate_up").chunk(2, dim=-1)
+        else:
+            gate, up = linear(z, "mlp.gate_proj"), linear(z, "mlp.up_proj")
+        return linear(F.silu(gate) * up, "mlp.down_proj")
 
     def rewind(self, n):
         if not 0 <= n <= self.pos:
@@ -40,6 +79,12 @@ class Qwen:
         w = self.w
         x = w["model.embed_tokens.weight"][torch.tensor(ids, device=self.device)]
         mask = self.idx[:end] <= self.idx[start:end, None] if len(ids) > 1 else None
+
+        group_mask = (
+            mask.repeat(self.h // self.g, 1)
+            if self.grouped_prefill and mask is not None
+            else None
+        )
 
         def rotate(t):
             a, b = t.chunk(2, -1)
@@ -62,27 +107,31 @@ class Qwen:
 
             z = norm(x, p + "input_layernorm")
             q, key, val = [
-                linear(z, "self_attn." + a + "_proj")
-                .view(len(ids), -1, self.d)
-                .transpose(0, 1)
-                for a in "qkv"
+                t.view(len(ids), -1, self.d).transpose(0, 1)
+                for t in self.projections(linear, z)
             ]
             k[:, start:end], v[:, start:end] = rotate(key), val
 
-            def expand(t):
-                return t[:, :end].repeat_interleave(self.h // self.g, dim=0)
+            if self.grouped_prefill:
+                # Flatten query heads within each KV group. Each head sees
+                # the same causal mask, including any restored prefix.
+                grouped = rotate(q).reshape(self.g, -1, self.d)
+                att = F.scaled_dot_product_attention(
+                    grouped, k[:, :end], v[:, :end], attn_mask=group_mask
+                ).reshape(self.h, len(ids), self.d)
+            else:
 
-            att = F.scaled_dot_product_attention(
-                rotate(q), expand(k), expand(v), attn_mask=mask
-            )
+                def expand(t):
+                    return t[:, :end].repeat_interleave(self.h // self.g, dim=0)
+
+                att = F.scaled_dot_product_attention(
+                    rotate(q), expand(k), expand(v), attn_mask=mask
+                )
             x = x + linear(
                 att.transpose(0, 1).reshape(len(ids), -1), "self_attn.o_proj"
             )
             z = norm(x, p + "post_attention_layernorm")
-            x = x + linear(
-                F.silu(linear(z, "mlp.gate_proj")) * linear(z, "mlp.up_proj"),
-                "mlp.down_proj",
-            )
+            x = x + self.mlp(linear, z)
         self.pos = end
         if cache_only:
             return None

@@ -240,6 +240,16 @@ def main():
         action="store_true",
         help="Experimental page-wise CUDA attention",
     )
+    p.add_argument(
+        "--grouped-prefill",
+        action="store_true",
+        help="Share KV heads during prompt processing (also serial decode)",
+    )
+    p.add_argument(
+        "--packed",
+        action="store_true",
+        help="Pack QKV and gate/up projections at startup",
+    )
     a = p.parse_args()
     if a.tiled_attention and (not a.paged or a.parallel_attention):
         p.error("--tiled-attention requires --paged and excludes --parallel-attention")
@@ -250,6 +260,9 @@ def main():
     if a.paged and (not a.batch_size or a.device != "cuda"):
         p.error("--paged requires CUDA and --batch-size")
     engine = Engine(a.weights, a.library, a.device, a.capacity, a.policy)
+    if a.packed:
+        engine.model.pack_projections()
+    engine.model.grouped_prefill = a.grouped_prefill
     from .batch import Scheduler
 
     if a.prefill_chunk < 0 or (a.prefill_chunk and not a.batch_size):

@@ -61,10 +61,7 @@ class Decoder:
                 )
 
             z = norm(x, prefix + "input_layernorm")
-            q, k, v = [
-                linear(z, "self_attn." + name + "_proj").view(len(jobs), -1, m.d)
-                for name in "qkv"
-            ]
+            q, k, v = [t.view(len(jobs), -1, m.d) for t in m.projections(linear, z)]
             if self.pages:
                 attention = self.pages.attention(i, rotate(q), rotate(k), v)
             else:
@@ -84,10 +81,7 @@ class Decoder:
                 )
             x = x + linear(attention.flatten(1), "self_attn.o_proj")
             z = norm(x, prefix + "post_attention_layernorm")
-            x = x + linear(
-                F.silu(linear(z, "mlp.gate_proj")) * linear(z, "mlp.up_proj"),
-                "mlp.down_proj",
-            )
+            x = x + m.mlp(linear, z)
         logits = F.linear(
             norm(x, "model.norm"),
             weights.get("lm_head.weight", weights["model.embed_tokens.weight"]),
