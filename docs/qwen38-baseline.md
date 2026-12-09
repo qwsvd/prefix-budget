@@ -63,3 +63,32 @@ python -m cachelab.session_serving --out local-sessions.json
 [Mixed workload raw records](mixed-qwen38.json) ·
 [Production trace raw records](toolagent-qwen38.json) ·
 [Dependent job raw records](sessions-qwen38.json)
+
+## Batch-token budget ablation
+
+A separate server launch changed only --max-num-batched-tokens from 8192
+to 1024. It reused the same model, arrival seeds, short prompt IDs, long
+prompt IDs, context length and request limits. A short arithmetic
+[smoke request](first-generation-qwen38.json) made before the second run
+returned 42. The launches ran sequentially, so this is not a randomized
+crossover across server configurations.
+
+| Metric | Batch token budget 8192 | Batch token budget 1024 |
+|---|---:|---:|
+| Short-only first-text P95 | 189 ms | 125 ms |
+| Mixed short first-text P95 | 13,628 ms | 14,719 ms |
+| Mixed short first text within 500 ms | 9/72 | 9/72 |
+| Mixed long completion P95 | 15,965 ms | 17,125 ms |
+| Dependent jobs within 4 seconds | 0/8 | 0/8 |
+
+Every eligible request completed again. The lower token budget alone did
+not improve the deadline hit rate under the tested burst. This is
+consistent with persistent competition between short arrivals and
+ongoing long prefills, but the experiment does not identify a particular
+queueing mechanism. A priority-policy comparison at the same token
+budget can test whether preferential admission improves short deadlines
+without unacceptable cost for long jobs.
+
+[Mixed 1024 raw records](mixed-qwen38-1024.json) ·
+[Trace 1024 raw records](toolagent-qwen38-1024.json) ·
+[Dependent jobs 1024 raw records](sessions-qwen38-1024.json)

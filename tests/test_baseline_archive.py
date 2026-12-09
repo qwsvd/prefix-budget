@@ -51,3 +51,23 @@ class BaselineArchive(unittest.TestCase):
                     next_turn["due_ms"],
                     previous["due_ms"] + previous["from_arrival_elapsed_ms"],
                 )
+
+    def test_batch_ablation_reuses_each_planned_arrival(self):
+        base = read("mixed")["runs"]
+        other = json.loads(Path("docs/mixed-qwen38-1024.json").read_text())["runs"]
+        self.assertEqual(len(base), len(other))
+        for a, b in zip(base, other, strict=True):
+            self.assertEqual((a["trial"], a["mixed"]), (b["trial"], b["mixed"]))
+            self.assertEqual(b["summary"], summarize(b["requests"]))
+            keys = ("index", "kind", "due_ms", "input_tokens", "prompt_sha256")
+            self.assertEqual(
+                [tuple(row[k] for k in keys) for row in a["requests"]],
+                [tuple(row[k] for k in keys) for row in b["requests"]],
+            )
+
+    def test_explicit_generation_archived(self):
+        data = json.loads(Path("docs/first-generation-qwen38.json").read_text())
+        self.assertEqual(
+            data["response"]["choices"][0]["message"]["content"].strip(), "42"
+        )
+        self.assertGreater(data["response"]["usage"]["completion_tokens"], 0)
