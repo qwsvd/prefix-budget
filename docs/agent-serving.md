@@ -111,3 +111,26 @@ slow client dispatch consumes the response budget and failures count as
 misses. Set --deadline-ms to the same value in both arms. Latency quantiles
 are conditional on completion, so read them together with offered,
 completed and deadline-hit counts.
+
+## Checkpoint-scale FP8 correctness
+
+The [block-scaled projection](../micro/fp8_block.py) reads the gate weight
+and its 128 by 128 scale grid from layer 56 of the actual
+[Qwen3.8-27B-FP8 snapshot](https://huggingface.co/Qwen/Qwen3.8-27B-FP8/tree/c3a462cc3d38cf351f3b26cbd763469eeb74ef81).
+On Blackwell, a Triton kernel computes FP8 partial products in 128-column
+slices, applies each activation and checkpoint weight scale, and accumulates
+in FP32. The reference dequantizes the **same** operands and multiplies
+them in FP32 with TF32 disabled. The weights are real. Activations are
+synthetic and quantized identically for both paths.
+
+The maximum absolute difference across 1, 17 and 64 activation rows
+was 2.87e-6 or less. The 17-row case also exercises the partially filled
+output tile. This is a local numerical check of one weight and kernel.
+It does not assess output quality, vLLM compatibility or performance.
+
+[Numeric results](fp8-block.json). Verify that layers-56.safetensors has
+SHA-256 eb0a8139a36138639a37219c158b9415412b68d316235061a72e57da5509c188.
+
+```sh
+python -m micro.fp8_block /path/to/layers-56.safetensors
+```

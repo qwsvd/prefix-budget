@@ -1,0 +1,32 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch": "2.8.0+cu128",
+  "triton": "3.4.0",
+  "shard": "layers-56.safetensors",
+  "projection": "model.language_model.layers.56.mlp.gate_proj.weight",
+  "shape": [
+    17408,
+    5120
+  ],
+  "scale_shape": [
+    136,
+    40
+  ],
+  "runs": [
+    {
+      "rows": 1,
+      "max_abs": 1.6689300537109375e-06,
+      "rmse": 3.119295683973178e-07
+    },
+    {
+      "rows": 17,
+      "max_abs": 2.7418136596679688e-06,
+      "rmse": 4.26933553399067e-07
+    },
+    {
+      "rows": 64,
+      "max_abs": 2.86102294921875e-06,
+      "rmse": 4.240403086441802e-07
+    }
+  ]
+}
