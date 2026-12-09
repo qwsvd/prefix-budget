@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Agent serving research
+
+[Upcoming experiments](docs/agent-serving.md) evaluate multi-turn job deadlines under competing traffic on a fixed GPU budget. The initial remote run physically populated a 56 GiB synthetic BF16 cache. Modern model and engine service comparisons are pending.
+
 ## Startup cost of CUDA Graphs
 
 Across nine isolated processes, prewarming cut the first eight-request burst from **948 to 579 ms** versus lazy capture. Preparation took another 496 ms. After traffic, both graph modes retained about 32.5 MiB more PyTorch allocations than eager decode. [Startup tradeoffs and raw runs](docs/startup.md)

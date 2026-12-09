@@ -1,0 +1,32 @@
+# Agent serving under a fixed GPU budget
+
+**Research question.** Can a serving policy complete more multi-turn jobs before their deadlines when short interactive requests share the same GPU? We will require comparable short-request tail latency and count failures against the policy.
+
+Multi-turn jobs leave cached state while they wait for a tool or the next turn. Retaining that state can prevent expensive recomputation. It can also crowd out other requests. [Kimi's Mooncake paper](https://www.usenix.org/system/files/fast25-qin.pdf) grounds the cost of recomputation and the importance of latency objectives. [Penelope](https://arxiv.org/abs/2611.00391) already studies agent-aware eviction and suffix reuse. This proposal makes no novelty claim about session-aware eviction.
+
+## Experiment design
+
+1. Replay [Mooncake's released traces](https://github.com/kvcache-ai/Mooncake/tree/main/FAST25-release) at their recorded arrival times, with bursts and steady periods. Check the schema before treating any rows as a single job. Use a separate, deterministic multi-turn harness with explicit session IDs, dependency order, tool wait times and deadlines where the trace cannot support session-level measurement. Publish the generator, seeds and data provenance. No private logs are needed.
+2. Pin the model revision, precision, generation controls and engine versions. Use the same arrivals, input IDs, output limits and memory budget across arms. Freeze target latencies and the policy on development traffic before evaluating held-out sessions and burst patterns. Publish all trials, including regressions.
+3. Compare stock vLLM and stock SGLang. Measure an engine against itself with default caching and a simple age-based admission rule before enabling an experimental policy. Choose the strongest feasible baseline on development traffic. Where a baseline is unavailable on the provider's driver, report it as missing.
+4. Start with an admission policy that uses observed session activity, queued work and estimated prefill cost. Give priority to jobs that can still finish within their deadline, accounting for short-request latency. Measure admission and scheduling overhead. Evaluate the simplest policy that survives holdout validation before modifying an upstream cache implementation.
+5. Count completed multi-turn jobs within deadline per GPU-hour at fixed load as the primary outcome. Report short-request P95 first-visible-text latency, long-job completion latency, rejected and incomplete work, output checks, prefill tokens recomputed when observable, and peak memory. Report uncertainty across independent arrivals. A gain obtained by rejecting more work must pass the same rejection guardrail.
+6. Before proposing an upstream patch, require a repeatable gain over the strongest baseline in held-out traffic with the latency and rejection guardrails met. An unreproduced result stays an experiment. Preserve all negative results and reconsider the hypothesis.
+
+## Initial hardware and model
+
+The remote RTX PRO 6000 Blackwell has approximately 96 GiB of VRAM and a 50 GiB data volume. Initial target is [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8), an official FP8 model from Alibaba. The ModelScope listing on the remote instance reported 30,866,866,928 bytes for the weight shards. The [BF16 repository](https://huggingface.co/Qwen/Qwen3.8-27B/tree/main) lists 55.6 GB and would leave inadequate space on that volume for weights and dependencies. Use a single verified model snapshot for both engines. Keep package and model caches on the data volume.
+
+On 2026-12-09, the [latest vLLM release](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) used CUDA 13.2.1 for its default build. This host advertises driver 580.82.09 and CUDA 13.0. Verify a supported build with an actual model load and token generation before any timed evaluation. If the newest build requires a host upgrade, use a compatible recent release and publish the constraint. Support for Qwen3.8 must also be checked against the pinned SGLang build. No version of either engine has been benchmarked on this host yet.
+
+## First measurement
+
+[Raw capacity run](kv-capacity.json) · [Reproduction code](../micro/kv_capacity.py)
+
+On the remote GPU we allocated and zero-filled all 28 layers of a **synthetic** BF16 cache using Qwen2.5-7B geometry. The largest shape used exactly 56 GiB for 32 sequences with 32,768 cached positions each. This establishes an observed storage scale. It does not measure the cache layout or capacity of Qwen3.8, whose architecture differs.
+
+For one layer, the driver populates random keys and values, checks one full-history output against an explicit FP32 calculation, and times warmed grouped PyTorch SDPA. The largest shape took a median 1.417 ms per call. Model projections, queueing, text generation, other transformer layers and end-to-end correctness are outside this measurement. Large cases require sufficient free VRAM. A case that cannot leave 1 GiB for workspace is marked skipped.
+
+```sh
+python -m micro.kv_capacity --out local-kv-capacity.json
+```
