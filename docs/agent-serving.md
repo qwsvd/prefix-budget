@@ -17,7 +17,7 @@ Multi-turn jobs leave cached state while they wait for a tool or the next turn. 
 
 The remote RTX PRO 6000 Blackwell has approximately 96 GiB of VRAM and a 50 GiB data volume. Initial target is [Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8), an official FP8 model from Alibaba. The ModelScope listing on the remote instance reported 30,866,866,928 bytes for the weight shards. The [BF16 repository](https://huggingface.co/Qwen/Qwen3.8-27B/tree/main) lists 55.6 GB and would leave inadequate space on that volume for weights and dependencies. Use a single verified model snapshot for both engines. Keep package and model caches on the data volume.
 
-On 2026-12-09, the [latest vLLM release](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) used CUDA 13.2.1 for its default build. This host advertises driver 580.82.09 and CUDA 13.0. Verify a supported build with an actual model load and token generation before any timed evaluation. The first baseline candidate is [vLLM 0.34.0](https://github.com/vllm-project/vllm/releases/tag/v0.34.0), which publishes a CUDA 13.0 build and offers opt-in cache-aware admission. Include that built-in policy in the comparisons. Support for Qwen3.8 must also be checked against the pinned SGLang build. No version of either engine has been benchmarked on this host yet.
+On 2026-12-09, the [latest vLLM release](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) used CUDA 13.2.1 for its default build. This host advertises driver 580.82.09 and CUDA 13.0. Verify a supported build with an actual model load and token generation before any timed evaluation. The first baseline candidate is [vLLM 0.34.0](https://github.com/vllm-project/vllm/releases/tag/v0.34.0), which publishes a CUDA 13.0 build and offers opt-in cache-aware admission. Include that built-in policy in the comparisons. Support for Qwen3.8 must also be checked against the pinned SGLang build. [The first vLLM baseline](qwen38-baseline.md) measures both synthetic and production-derived request traffic. SGLang remains pending.
 
 ## First measurement
 
@@ -175,7 +175,7 @@ Later prompts do not include the actual generated answer. The workload
 models per-turn timing and retention of history. It does not evaluate
 agent task quality or reproduce session relationships in the public
 Mooncake trace. The command emits the overall counters and per-turn
-records. The first run on the model is pending.
+records. [The first measured run](qwen38-baseline.md#public-trace-and-dependent-turns) records all eight job outcomes.
 
 ```sh
 python -m cachelab.session_serving --model qwen38 --short-deadline-ms 500 \

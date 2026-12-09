@@ -10,7 +10,7 @@ Large shared prompts can displace useful prefixes before they are reused. Prefix
 
 ## Agent serving research
 
-[Upcoming experiments](docs/agent-serving.md) evaluate multi-turn job deadlines under competing traffic on a fixed GPU budget. The initial remote run physically populated a 56 GiB synthetic BF16 cache. Modern model and engine service comparisons are pending.
+The [Qwen3.8-27B-FP8 baseline](docs/qwen38-baseline.md) found that 72 of 72 short requests met 500 ms on their own and 9 of 72 met it alongside long prefills on one RTX PRO 6000. The short-request P95 rose from 189 ms to 13.63 seconds. [Research protocol and kernel checks](docs/agent-serving.md)
 
 ## Startup cost of CUDA Graphs
 
