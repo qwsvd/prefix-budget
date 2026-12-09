@@ -30,3 +30,27 @@ For one layer, the driver populates random keys and values, checks one full-hist
 ```sh
 python -m micro.kv_capacity --out local-kv-capacity.json
 ```
+
+## First service smoke test
+
+The [mixed-burst client](../cachelab/mixed_serving.py) uses vLLM's tokenizer endpoint
+and streams token-ID completions. It pairs 24 short requests with an identical
+short arrival schedule plus eight long requests. The long requests join
+partway through the burst. Each pair shares the same short prompt IDs. The
+client measures first **visible text**, not internal first-token timing.
+It checks input and output usage and retains failed requests in the offered
+count. Synthetic prompts and closed sets of short bursts are a smoke test for
+interference before a trace-backed experiment.
+
+After verifying compatibility between the installed engine and the FP8
+checkpoint, run both commands on the GPU host. Use the same tokenizer and
+maximum context for follow-up variants. The initial smoke test disables
+prefix caching to isolate competition from prompt prefill.
+
+```sh
+vllm serve /path/to/qwen38-fp8 --host 127.0.0.1 --port 8765 \
+  --served-model-name qwen38 --dtype bfloat16 --max-model-len 16448 \
+  --max-num-seqs 32 --max-num-batched-tokens 8192 \
+  --gpu-memory-utilization 0.85 --no-enable-prefix-caching
+python -m cachelab.mixed_serving --model qwen38 --out local-mixed-serving.json
+```
