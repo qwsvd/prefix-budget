@@ -62,60 +62,60 @@ def workload(ids, seed, mixed, long_tokens):
     return arrivals
 
 
+def send_arrival(base, model, origin, arrival):
+    kind, index, offset, tokens, limit = arrival
+    due = origin + offset
+    time.sleep(max(0, due - time.perf_counter()))
+    dispatched = time.perf_counter()
+    row = {
+        "kind": kind,
+        "index": index,
+        "input_tokens": len(tokens),
+        "due_ms": offset * 1000,
+        "dispatch_lag_ms": max(0, (dispatched - due) * 1000),
+        "prompt_sha256": hashlib.sha256(json.dumps(tokens).encode()).hexdigest(),
+    }
+    body = {
+        "model": model,
+        "prompt": tokens,
+        "max_tokens": limit,
+        "ignore_eos": True,
+        "temperature": 0,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
+    try:
+        with post(base, "/v1/completions", body) as response:
+            result = parse_stream(response, dispatched)
+        usage = result["usage"] or {}
+        first = result["first_text_ms"]
+        if (
+            first is None
+            or usage.get("prompt_tokens") != len(tokens)
+            or usage.get("completion_tokens") != limit
+        ):
+            raise ValueError(f"Unexpected stream counts: {usage}")
+        row.update(
+            status="completed",
+            first_visible_ms=first,
+            from_arrival_first_visible_ms=first + row["dispatch_lag_ms"],
+            output_tokens=limit,
+            answer_sha256=hashlib.sha256(result["text"].encode("utf8")).hexdigest(),
+        )
+    except urllib.error.HTTPError as exc:
+        with exc:
+            row.update(status="failed", error=str(exc), http_status=exc.code)
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        row.update(status="failed", error=str(exc))
+    row["elapsed_ms"] = (time.perf_counter() - dispatched) * 1000
+    row["from_arrival_elapsed_ms"] = row["elapsed_ms"] + row["dispatch_lag_ms"]
+    return row
+
+
 def run_burst(base, model, arrivals):
     origin = time.perf_counter() + 0.15
-
-    def send(arrival):
-        kind, index, offset, tokens, limit = arrival
-        due = origin + offset
-        time.sleep(max(0, due - time.perf_counter()))
-        dispatched = time.perf_counter()
-        row = {
-            "kind": kind,
-            "index": index,
-            "input_tokens": len(tokens),
-            "due_ms": offset * 1000,
-            "dispatch_lag_ms": max(0, (dispatched - due) * 1000),
-            "prompt_sha256": hashlib.sha256(json.dumps(tokens).encode()).hexdigest(),
-        }
-        body = {
-            "model": model,
-            "prompt": tokens,
-            "max_tokens": limit,
-            "ignore_eos": True,
-            "temperature": 0,
-            "stream": True,
-            "stream_options": {"include_usage": True},
-        }
-        try:
-            with post(base, "/v1/completions", body) as response:
-                result = parse_stream(response, dispatched)
-            usage = result["usage"] or {}
-            first = result["first_text_ms"]
-            if (
-                first is None
-                or usage.get("prompt_tokens") != len(tokens)
-                or usage.get("completion_tokens") != limit
-            ):
-                raise ValueError(f"Unexpected stream counts: {usage}")
-            row.update(
-                status="completed",
-                first_visible_ms=first,
-                from_arrival_first_visible_ms=first + row["dispatch_lag_ms"],
-                output_tokens=limit,
-                answer_sha256=hashlib.sha256(result["text"].encode("utf8")).hexdigest(),
-            )
-        except urllib.error.HTTPError as exc:
-            with exc:
-                row.update(status="failed", error=str(exc), http_status=exc.code)
-        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-            row.update(status="failed", error=str(exc))
-        row["elapsed_ms"] = (time.perf_counter() - dispatched) * 1000
-        row["from_arrival_elapsed_ms"] = row["elapsed_ms"] + row["dispatch_lag_ms"]
-        return row
-
     with cf.ThreadPoolExecutor(len(arrivals)) as pool:
-        return list(pool.map(send, arrivals))
+        return list(pool.map(lambda a: send_arrival(base, model, origin, a), arrivals))
 
 
 def summarize(rows, deadline_ms=500):

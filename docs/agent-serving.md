@@ -159,3 +159,25 @@ comparison.
 ```sh
 python -m micro.fp8_swiglu /path/to/layers-56.safetensors
 ```
+
+## Dependent tool turns
+
+The [session replay](../cachelab/session_serving.py) schedules 24 short
+requests and eight synthetic three-turn jobs. In each job, the next turn
+is scheduled only after the prior response completes and a fixed mock
+tool wait elapses. A failed turn ends the job and counts as a deadline
+miss. The two cohorts have separate deadlines. The whole-job timer starts
+at its planned arrival and ends after the final response.
+
+Each turn adds scripted tokens to the previous prompt, so the requests
+are exactly reproducible across engines and can share a cache prefix.
+Later prompts do not include the actual generated answer. The workload
+models per-turn timing and retention of history. It does not evaluate
+agent task quality or reproduce session relationships in the public
+Mooncake trace. The command emits the overall counters and per-turn
+records. The first run on the model is pending.
+
+```sh
+python -m cachelab.session_serving --model qwen38 --short-deadline-ms 500 \
+  --job-deadline-ms 4000 --out local-session-serving.json
+```
