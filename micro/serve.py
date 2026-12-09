@@ -250,7 +250,14 @@ def main():
         action="store_true",
         help="Pack QKV and gate/up projections at startup",
     )
+    p.add_argument(
+        "--cuda-graphs",
+        action="store_true",
+        help="Capture one decode graph per active batch size",
+    )
     a = p.parse_args()
+    if a.cuda_graphs and not a.paged:
+        p.error("--cuda-graphs requires --paged")
     if a.tiled_attention and (not a.paged or a.parallel_attention):
         p.error("--tiled-attention requires --paged and excludes --parallel-attention")
     if a.queue_ms < 0 or (a.queue_ms and not a.batch_size):
@@ -272,6 +279,8 @@ def main():
         if a.batch_size
         else None
     )
+    if a.cuda_graphs:
+        scheduler.decoder.graphs = {}
     if a.parallel_attention:
         scheduler.decoder.pages.parallel = True
     if a.tiled_attention:

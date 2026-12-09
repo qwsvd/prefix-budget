@@ -47,6 +47,9 @@ def main():
     comparison.add_argument(
         "--packed", action="store_true", help="Compare separate and packed projections"
     )
+    comparison.add_argument(
+        "--graphs", action="store_true", help="Compare eager and CUDA Graph decode"
+    )
     p.add_argument("--long", action="store_true", help="Extend every second prompt")
     p.add_argument("--out", type=Path, default=Path("local-pages.json"))
     a = p.parse_args()
@@ -64,6 +67,11 @@ def main():
         engine.model.pack_projections()
         engine.model.packed = False
         modes = ["expanded", "packed"]
+    graphs = {}
+    if a.graphs:
+        engine.model.pack_projections()
+        engine.model.packed = False
+        modes = ["eager", "graph"]
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
@@ -90,10 +98,11 @@ def main():
             reference = [send(item)["tokens"] for item in items]
             report["reference"] = reference
             for trial in range(
-                -1 if a.parallel or a.tiled or a.grouped or a.packed else 0, 4
+                -1 if a.parallel or a.tiled or a.grouped or a.packed or a.graphs else 0,
+                4,
             ):
                 for mode in modes[::-1] if trial % 2 else modes:
-                    engine.model.packed = mode == "packed"
+                    engine.model.packed = mode == "packed" or a.graphs
                     engine.model.grouped_prefill = mode == "grouped"
                     engine.reset("always")
                     gc.collect()
@@ -103,8 +112,11 @@ def main():
                         scheduler.decoder.pages.fused = mode != "separate"
                         scheduler.decoder.pages.parallel = mode == "parallel"
                         scheduler.decoder.pages.tiled = (
-                            mode == "tiled" or a.grouped or a.packed
+                            mode == "tiled" or a.grouped or a.packed or a.graphs
                         )
+                    if mode == "graph":
+                        scheduler.decoder.graphs = graphs
+                    before = len(graphs)
                     phases = {"prefill": [], "decode": []}
                     original_prefill = engine.prefill
                     original_step = scheduler.decoder.step
@@ -123,9 +135,6 @@ def main():
                         http.engine = engine
                     if [r["tokens"] for r in rows] != reference:
                         raise RuntimeError("Token divergence")
-                    if trial < 0:
-                        del scheduler
-                        continue
                     pages = scheduler.decoder.pages
                     if pages:
                         if pages.live or len(pages.free) != pages.allocated:
@@ -143,7 +152,14 @@ def main():
                         "peak_bytes": torch.cuda.max_memory_allocated(),
                         "reuses": pages.reuses if pages else 0,
                     }
-                    report["runs"][mode].append(result)
+                    if a.graphs:
+                        result["replays"] = dict(scheduler.decoder.replays)
+                        result["captures"] = len(graphs) - before
+                    if trial < 0:
+                        if a.graphs:
+                            report.setdefault("cold", {})[mode] = result
+                    else:
+                        report["runs"][mode].append(result)
                     print(
                         trial,
                         mode,

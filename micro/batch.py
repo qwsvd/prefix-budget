@@ -12,6 +12,8 @@ import torch.nn.functional as F
 
 class Decoder:
     def __init__(self, model, size, paged=False):
+        self.graphs = None
+        self.replays = Counter()
         self.model = model
         self.pages = None
         if paged:
@@ -24,15 +26,68 @@ class Decoder:
 
     def step(self, jobs):
         m = self.model
-        weights = m.w
-
-        def tensor(values):
-            return torch.tensor(values, device=m.device)
-
-        slots = tensor([j.slot for j in jobs])
-        positions = tensor([j.position for j in jobs])
+        positions = torch.tensor([j.position for j in jobs], device=m.device)
+        tokens = torch.tensor([j.token for j in jobs], device=m.device)
+        if self.pages:
+            self.pages.prepare(jobs, positions)
+            if self.graphs is not None:
+                return self.replay(tokens, positions)
+            return self.forward(tokens, positions).tolist()
+        slots = torch.tensor([j.slot for j in jobs], device=m.device)
         end = max(j.position for j in jobs) + 1
         mask = m.idx[None, None, None, :end] <= positions[:, None, None, None]
+        return self.forward(tokens, positions, slots, end, mask).tolist()
+
+    def replay(self, tokens, positions):
+        # The graph owns stable input addresses. Only the contents of the
+        # page table change as slots move, grow and return to the allocator.
+        pages = self.pages
+        if not pages.fused:
+            raise ValueError("Graph replay requires fused paged append")
+        batch = len(tokens)
+        width = pages.table.shape[1]
+        key = (batch, pages.parallel, pages.tiled, self.model.packed)
+        if key not in self.graphs:
+            from .pages import PAGE
+
+            columns = (len(self.model.idx) + PAGE - 1) // PAGE
+            table = pages.table.new_zeros((batch, columns))
+            table[:, :width].copy_(pages.table)
+            pages.table = table
+            stream = torch.cuda.Stream(device=tokens.device)
+            current = torch.cuda.current_stream(tokens.device)
+            stream.wait_stream(current)
+            with torch.cuda.stream(stream):
+                # Rewriting the same newest KV is idempotent. Earlier rows
+                # are immutable and the kernel reads the newest KV directly.
+                for _ in range(3):
+                    self.forward(tokens, positions)
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graph, stream=stream):
+                    output = self.forward(tokens, positions)
+            current.wait_stream(stream)
+            self.graphs[key] = (
+                graph,
+                tokens,
+                positions,
+                pages.positions,
+                table,
+                output,
+            )
+        else:
+            graph, ids, pos, pos32, table, output = self.graphs[key]
+            ids.copy_(tokens)
+            pos.copy_(positions)
+            pos32.copy_(pages.positions)
+            # Positions bound every kernel read, including after a shorter batch.
+            table[:, :width].copy_(pages.table)
+        graph.replay()
+        self.replays[batch] += 1
+        return output.tolist()
+
+    def forward(self, tokens, positions, slots=None, end=None, mask=None):
+        m = self.model
+        weights = m.w
         cosine = m.cos[positions, None, :]
         sine = m.sin[positions, None, :]
 
@@ -47,9 +102,7 @@ class Decoder:
                 * weights[key + ".weight"]
             )
 
-        x = weights["model.embed_tokens.weight"][tensor([j.token for j in jobs])]
-        if self.pages:
-            self.pages.prepare(jobs, positions)
+        x = weights["model.embed_tokens.weight"][tokens]
         for i in range(m.cache.shape[0]):
             prefix = f"model.layers.{i}."
 
@@ -61,7 +114,7 @@ class Decoder:
                 )
 
             z = norm(x, prefix + "input_layernorm")
-            q, k, v = [t.view(len(jobs), -1, m.d) for t in m.projections(linear, z)]
+            q, k, v = [t.view(len(tokens), -1, m.d) for t in m.projections(linear, z)]
             if self.pages:
                 attention = self.pages.attention(i, rotate(q), rotate(k), v)
             else:
@@ -86,7 +139,7 @@ class Decoder:
             norm(x, "model.norm"),
             weights.get("lm_head.weight", weights["model.embed_tokens.weight"]),
         )
-        return logits.argmax(-1).tolist()
+        return logits.argmax(-1)
 
 
 @dataclass
