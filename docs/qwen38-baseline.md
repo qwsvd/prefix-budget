@@ -85,9 +85,8 @@ Every eligible request completed again. The lower token budget alone did
 not improve the deadline hit rate under the tested burst. This is
 consistent with persistent competition between short arrivals and
 ongoing long prefills, but the experiment does not identify a particular
-queueing mechanism. A priority-policy comparison at the same token
-budget can test whether preferential admission improves short deadlines
-without unacceptable cost for long jobs.
+queueing mechanism. [A follow-up priority study](qwen38-priority.md) tests the native
+policy and a per-request prefill cap at the original batch budget.
 
 [Mixed 1024 raw records](mixed-qwen38-1024.json) ·
 [Trace 1024 raw records](toolagent-qwen38-1024.json) ·

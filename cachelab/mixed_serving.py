@@ -62,7 +62,7 @@ def workload(ids, seed, mixed, long_tokens):
     return arrivals
 
 
-def send_arrival(base, model, origin, arrival):
+def send_arrival(base, model, origin, arrival, priority=None):
     kind, index, offset, tokens, limit = arrival
     due = origin + offset
     time.sleep(max(0, due - time.perf_counter()))
@@ -84,6 +84,9 @@ def send_arrival(base, model, origin, arrival):
         "stream": True,
         "stream_options": {"include_usage": True},
     }
+    if priority is not None:
+        body["priority"] = priority
+        row["priority"] = priority
     try:
         with post(base, "/v1/completions", body) as response:
             result = parse_stream(response, dispatched)
@@ -112,10 +115,15 @@ def send_arrival(base, model, origin, arrival):
     return row
 
 
-def run_burst(base, model, arrivals):
+def run_burst(base, model, arrivals, priorities=None):
     origin = time.perf_counter() + 0.15
+
+    def send(arrival):
+        priority = priorities[arrival[0]] if priorities is not None else None
+        return send_arrival(base, model, origin, arrival, priority)
+
     with cf.ThreadPoolExecutor(len(arrivals)) as pool:
-        return list(pool.map(lambda a: send_arrival(base, model, origin, a), arrivals))
+        return list(pool.map(send, arrivals))
 
 
 def summarize(rows, deadline_ms=500):

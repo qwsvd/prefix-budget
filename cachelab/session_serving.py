@@ -35,14 +35,16 @@ def plan(ids, seed):
     return short, jobs
 
 
-def run_job(base, model, origin, job):
+def run_job(base, model, origin, job, priority=None):
     turns = []
     due = job.start
     for i, prompt in enumerate(job.prompts):
         if i:
             # The mock tool starts after the previous response is complete.
             due = time.perf_counter() - origin + job.waits[i - 1]
-        result = send_arrival(base, model, origin, ("long", i, due, list(prompt), 64))
+        result = send_arrival(
+            base, model, origin, ("long", i, due, list(prompt), 64), priority
+        )
         turns.append(result)
         if result["status"] != "completed":
             break
@@ -70,13 +72,19 @@ def summarize_jobs(jobs, deadline):
     }
 
 
-def replay(base, model, short, jobs):
+def replay(base, model, short, jobs, priorities=None):
     origin = time.perf_counter() + 0.2
+    short_priority = priorities["short"] if priorities is not None else None
+    long_priority = priorities["long"] if priorities is not None else None
     with cf.ThreadPoolExecutor(len(short) + len(jobs)) as pool:
         short_futures = [
-            pool.submit(send_arrival, base, model, origin, request) for request in short
+            pool.submit(send_arrival, base, model, origin, request, short_priority)
+            for request in short
         ]
-        job_futures = [pool.submit(run_job, base, model, origin, job) for job in jobs]
+        job_futures = [
+            pool.submit(run_job, base, model, origin, job, long_priority)
+            for job in jobs
+        ]
         return [f.result() for f in short_futures], [f.result() for f in job_futures]
 
 

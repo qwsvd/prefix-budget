@@ -56,3 +56,33 @@ class MixedServingTests(unittest.TestCase):
         self.assertEqual(summary["first_visible_p95_ms"], 90)
         self.assertEqual(summary["from_arrival_first_visible_p95_ms"], 520)
         self.assertEqual(summary["met_deadline"], 0)
+
+    def test_priority_can_be_explicitly_zero(self):
+        payloads = []
+
+        class Stream(list):
+            def __enter__(self):
+                return iter(self)
+
+            def __exit__(self, *args):
+                return False
+
+        def response(base, path, body):
+            payloads.append(body)
+            usage = {"prompt_tokens": 2, "completion_tokens": 8}
+            event = {
+                "choices": [{"text": "answer", "finish_reason": "length"}],
+                "usage": usage,
+            }
+            return Stream([f"data: {json.dumps(event)}\n".encode(), b"data: [DONE]\n"])
+
+        arrivals = [("short", 0, 0, [1, 2], 8), ("long", 1, 0, [1, 2], 8)]
+        with patch("cachelab.mixed_serving.post", response):
+            rows = run_burst(
+                "http://127.0.0.1", "example", arrivals, {"short": -1, "long": 0}
+            )
+            before = run_burst("http://127.0.0.1", "example", arrivals)
+        self.assertEqual([r["priority"] for r in rows], [-1, 0])
+        self.assertCountEqual([body["priority"] for body in payloads[:2]], [-1, 0])
+        self.assertTrue(all("priority" not in r for r in before))
+        self.assertTrue(all("priority" not in body for body in payloads[2:]))
