@@ -8,6 +8,10 @@
 
 Large shared prompts can displace useful prefixes before they are reused. Prefix Budget lets a serving engineer compare three admission rules at the same capacity, inspect their sensitivity to delayed KV availability, and select a rule on earlier traffic before measuring it on later arrivals.
 
+## Where dense attention wins
+
+In a [12-shape GPU comparison](docs/sdpa.md), experimental paged attention beat both dense PyTorch SDPA layouts in nine shapes. At batch four and 1,024 tokens, grouped dense attention won by a wide margin (175 versus 271 microseconds). The benchmark includes KV append and checks numerical agreement. These are single-layer timings.
+
 ## Choosing a queue timeout
 
 [Compare three arrival rates](docs/queue-policy.md) across 576 measured requests. Set a first-token deadline and a rejection limit, choose on earlier bursts and check later outcomes. The offline selector runs with standard Python.

@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import torch
+import torch.nn.functional as F
 
 from .pages import Pages
 
@@ -23,29 +24,57 @@ def measure(batch, length):
         for page in pages:
             page.normal_()
     q, k, v = [torch.randn(batch, h, 64, device="cuda") for h in (14, 2, 2)]
+    # Materialize the identical history once, outside both timed paths.
+    history = torch.stack([torch.cat(pool.live[i], dim=3) for i in range(batch)])
+    keys, values = history[:, 0, :, :, :length].unbind(1)
+    keys, values = keys.contiguous(), values.contiguous()
+
+    def step(mode):
+        if mode in ("sdpa_gqa", "sdpa_grouped"):
+            keys[:, :, -1].copy_(k)
+            values[:, :, -1].copy_(v)
+            if mode == "sdpa_gqa":
+                return F.scaled_dot_product_attention(
+                    q.unsqueeze(2), keys, values, enable_gqa=True
+                )
+            # Seven queries share one KV head. All see the same history.
+            grouped = q.view(batch, 2, 7, 64)
+            return F.scaled_dot_product_attention(grouped, keys, values).reshape(
+                batch, 14, 1, 64
+            )
+        pool.fused = mode != "separate"
+        pool.parallel = mode == "parallel"
+        return pool.attention(0, q, k, v)
+
     graphs = {}
     outputs = {}
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
-        for mode in ["separate", "fused", "parallel"]:
-            pool.fused = mode != "separate"
-            pool.parallel = mode == "parallel"
+        for mode in ["separate", "fused", "parallel", "sdpa_gqa", "sdpa_grouped"]:
             for _ in range(5):
-                pool.attention(0, q, k, v)
+                step(mode)
             graph = torch.cuda.CUDAGraph()
             with torch.cuda.graph(graph, stream=stream):
                 for _ in range(32):
-                    outputs[mode] = pool.attention(0, q, k, v)
+                    outputs[mode] = step(mode)
             graphs[mode] = graph
             graph.replay()
         torch.testing.assert_close(outputs["separate"], outputs["fused"])
         torch.testing.assert_close(
             outputs["fused"], outputs["parallel"], rtol=2e-5, atol=2e-5
         )
+        errors = {}
+        for mode, output in outputs.items():
+            torch.testing.assert_close(
+                output, outputs["sdpa_grouped"], rtol=2e-5, atol=2e-5
+            )
+            errors[mode] = float((output - outputs["sdpa_grouped"]).abs().max())
         samples = {mode: [] for mode in graphs}
-        for trial in range(12):
-            for mode in list(graphs)[:: 1 if trial % 2 == 0 else -1]:
+        for trial in range(15):
+            order = list(graphs)
+            offset = trial % len(order)
+            for mode in order[offset:] + order[:offset]:
                 start = torch.cuda.Event(enable_timing=True)
                 end = torch.cuda.Event(enable_timing=True)
                 start.record()
@@ -58,6 +87,7 @@ def measure(batch, length):
         "batch": batch,
         "length": length,
         "samples_us": samples,
+        "max_abs_vs_grouped": errors,
         "median_us": medians,
         "parallel_speedup": medians["fused"] / medians["parallel"],
         "speedup": medians["separate"] / medians["fused"],
@@ -72,6 +102,9 @@ def main():
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "seed": 31,
+        "calls_per_graph": 32,
         "runs": [measure(b, n) for b in (1, 4, 8) for n in (16, 128, 512, 1024)],
     }
     args.out.write_text(json.dumps(report, indent=2) + "\n")
