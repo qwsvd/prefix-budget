@@ -77,3 +77,30 @@ The pinned tool trace window above contains 45 eligible and three ineligible
 requests. Eligible requests total 254,950 input tokens and 3,360 requested
 output tokens and arrive over six seconds. These are workload properties
 verified offline. They are not inference performance measurements.
+
+## FP8 execution check on Blackwell
+
+The [projection probe](../micro/fp8_projection.py) ran on the RTX PRO 6000
+using PyTorch 2.8.0 and CUDA 12.8. The matrix has 5,120 input columns and
+17,408 output columns, following the dimensions listed in the
+[Qwen3.8-27B-FP8 model card](https://huggingface.co/Qwen/Qwen3.8-27B-FP8).
+Inputs and weights are synthetic, rounded to E4M3 before both paths.
+FP8 and BF16 both return BF16 outputs. All shapes pass the configured
+numerical comparison.
+
+| Input rows | FP8 median µs | BF16 median µs |
+|---:|---:|---:|
+| 1 | 23.53 | 123.47 |
+| 32 | 33.20 | 154.51 |
+| 256 | 114.14 | 189.63 |
+
+[Raw CUDA event samples](fp8-projection.json). Eight warmup calls per mode
+precede twelve alternating trials of sixteen calls each. The weights and
+inputs are already resident and quantized. Preparation, dynamic scaling,
+blockwise checkpoint quantization, model correctness and HTTP throughput
+are outside the measurement. This is an execution check on one projection
+shape. It does not measure the production quantization path.
+
+```sh
+python -m micro.fp8_projection --out local-fp8.json
+```
