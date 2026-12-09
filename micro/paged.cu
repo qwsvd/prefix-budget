@@ -1,6 +1,6 @@
 // Four warps cooperate on one query head. Each page stores
 // [layers, 2, KV heads, 16 tokens, head dimension] in FP32.
-template<bool append, int fixed_dim=0>
+template<bool append, int fixed_dim=0, bool tiled=false>
 __device__ void compute(const float* q, const unsigned long long* table,
     const int* positions, float* out, int layer, int heads, int groups, int dim, int stride,
     const float* new_key, const float* new_value) {
@@ -26,6 +26,24 @@ __device__ void compute(const float* q, const unsigned long long* table,
         if(tid<(length+15)/16) addresses[tid]=table[row*stride+tid];
         __syncthreads();
     }
+    if(tiled && length>=128){
+        // Sixteen eight-lane teams cover one page per iteration.
+        // Keep the query slice in registers across all pages.
+        int col=tid%8;
+        float query[8];
+        #pragma unroll
+        for(int i=0;i<8;i++) query[i]=q[blockIdx.x*64+col+8*i];
+        for(int t=tid/8;t<length;t+=16){
+            const float* page=reinterpret_cast<const float*>(addresses[t/16]);
+            const float* key=t==length-1 ? new_key+input : page+base+(t%16)*64;
+            float dot=0;
+            #pragma unroll
+            for(int i=0;i<8;i++) dot+=query[i]*key[col+8*i];
+            unsigned mask=0xffu<<((lane/8)*8);
+            for(int d=4;d;d/=2) dot+=__shfl_down_sync(mask,dot,d,8);
+            if(col==0) scores[t]=dot*0.125f;
+        }
+    }else
     for(int t=tid/32;t<length;t+=4){
         const float* page=reinterpret_cast<const float*>(parallel ? addresses[t/16] : table[row*stride+t/16]);
         const float* key=page+base+(t%16)*dim;
@@ -63,8 +81,22 @@ __device__ void compute(const float* q, const unsigned long long* table,
         __shared__ float partial[4][128];
         int warp=tid/32;
         float acc[4]={};
+        if(tiled){
+            // Load four value rows per warp from each complete historical page.
+            int last_page=(length-1)/16;
+            for(int p=0;p<last_page;p++){
+                const float* v=reinterpret_cast<const float*>(addresses[p])+base+groups*16*64;
+                #pragma unroll
+                for(int j=0;j<4;j++){
+                    int r=warp+4*j;
+                    float weight=scores[p*16+r];
+                    acc[0]+=weight*v[r*64+lane];
+                    acc[1]+=weight*v[r*64+lane+32];
+                }
+            }
+        }
         #pragma unroll 4
-        for(int t=warp;t<length;t+=4){
+        for(int t=(tiled ? ((length-1)/16)*16 : 0)+warp;t<length;t+=4){
             const float* page=reinterpret_cast<const float*>(parallel ? addresses[t/16] : table[row*stride+t/16]);
             const float* values=page+base+(groups*16+t%16)*dim;
             if(append && t==length-1) values=new_value+input;
@@ -111,6 +143,14 @@ extern "C" __global__ void parallel_attention(const float* q, const unsigned lon
     const int* positions, float* out, int layer, int heads, int groups, int dim, int stride,
     const float* key, const float* value) {
     if(dim==64) compute<true,64>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
+    else if(dim==128) compute<true,128>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
+    else compute<true>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
+}
+
+extern "C" __global__ void tiled_attention(const float* q, const unsigned long long* table,
+    const int* positions, float* out, int layer, int heads, int groups, int dim, int stride,
+    const float* key, const float* value) {
+    if(dim==64) compute<true,64,true>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
     else if(dim==128) compute<true,128>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
     else compute<true>(q,table,positions,out,layer,heads,groups,dim,stride,key,value);
 }

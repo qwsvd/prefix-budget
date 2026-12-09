@@ -235,7 +235,14 @@ def main():
         default=0,
         help="Maximum wait for a batch slot in ms (0 disables expiry)",
     )
+    p.add_argument(
+        "--tiled-attention",
+        action="store_true",
+        help="Experimental page-wise CUDA attention",
+    )
     a = p.parse_args()
+    if a.tiled_attention and (not a.paged or a.parallel_attention):
+        p.error("--tiled-attention requires --paged and excludes --parallel-attention")
     if a.queue_ms < 0 or (a.queue_ms and not a.batch_size):
         p.error("--queue-ms needs a nonnegative budget and batching when enabled")
     if a.parallel_attention and not a.paged:
@@ -254,6 +261,8 @@ def main():
     )
     if a.parallel_attention:
         scheduler.decoder.pages.parallel = True
+    if a.tiled_attention:
+        scheduler.decoder.pages.tiled = True
     with server(scheduler or engine, a.port) as http:
         print("Listening on", http.server_address, flush=True)
         try:

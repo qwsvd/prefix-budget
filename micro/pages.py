@@ -26,6 +26,7 @@ class Pages:
         self.reuses = 0
         self.fused = True
         self.parallel = False
+        self.tiled = False
 
     def ensure(self, slot, length):
         if not 1 <= length <= len(self.model.idx):
@@ -75,6 +76,7 @@ class Pages:
                 self.model.g,
                 (k, v),
                 self.parallel,
+                self.tiled,
             )
         for target, key, value in zip(self.destinations, k, v, strict=True):
             target[layer, 0].copy_(key)

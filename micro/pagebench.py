@@ -26,6 +26,9 @@ def main():
         action="store_true",
         help="Compare separate KV copies with fused append",
     )
+    comparison.add_argument(
+        "--tiled", action="store_true", help="Compare parallel and tiled attention"
+    )
     p.add_argument("--long", action="store_true", help="Extend every second prompt")
     p.add_argument("--out", type=Path, default=Path("local-pages.json"))
     a = p.parse_args()
@@ -35,6 +38,8 @@ def main():
     modes = ["separate", "fused"] if a.fusion else ["dense", "paged"]
     if a.parallel:
         modes = ["fused", "parallel"]
+    if a.tiled:
+        modes = ["parallel", "tiled"]
     report = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
@@ -60,7 +65,7 @@ def main():
         try:
             reference = [send(item)["tokens"] for item in items]
             report["reference"] = reference
-            for trial in range(-1 if a.parallel else 0, 4):
+            for trial in range(-1 if a.parallel or a.tiled else 0, 4):
                 for mode in modes[::-1] if trial % 2 else modes:
                     engine.reset("always")
                     gc.collect()
@@ -69,6 +74,7 @@ def main():
                     if scheduler.decoder.pages:
                         scheduler.decoder.pages.fused = mode != "separate"
                         scheduler.decoder.pages.parallel = mode == "parallel"
+                        scheduler.decoder.pages.tiled = mode == "tiled"
                     http.engine = scheduler
                     try:
                         start = time.perf_counter()

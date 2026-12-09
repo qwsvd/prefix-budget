@@ -44,6 +44,7 @@ def measure(batch, length):
             )
         pool.fused = mode != "separate"
         pool.parallel = mode == "parallel"
+        pool.tiled = mode == "tiled"
         return pool.attention(0, q, k, v)
 
     graphs = {}
@@ -51,7 +52,14 @@ def measure(batch, length):
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
-        for mode in ["separate", "fused", "parallel", "sdpa_gqa", "sdpa_grouped"]:
+        for mode in [
+            "separate",
+            "fused",
+            "parallel",
+            "tiled",
+            "sdpa_gqa",
+            "sdpa_grouped",
+        ]:
             for _ in range(5):
                 step(mode)
             graph = torch.cuda.CUDAGraph()
@@ -71,7 +79,7 @@ def measure(batch, length):
             )
             errors[mode] = float((output - outputs["sdpa_grouped"]).abs().max())
         samples = {mode: [] for mode in graphs}
-        for trial in range(15):
+        for trial in range(18):
             order = list(graphs)
             offset = trial % len(order)
             for mode in order[offset:] + order[:offset]:

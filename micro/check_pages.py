@@ -12,7 +12,7 @@ from .pages import Pages
 
 
 @torch.inference_mode()
-def verify():
+def verify(tiled=False):
     torch.manual_seed(93)
     lengths = [1, 15, 16, 17, 31, 32, 33, 127, 128, 129, 511, 1023, 1024]
     results = []
@@ -24,7 +24,8 @@ def verify():
             g=2,
         )
         pool = Pages(model)
-        pool.parallel = True
+        pool.tiled = tiled
+        pool.parallel = not tiled
         for trial in range(2):
             sizes = lengths if trial == 0 else lengths[::-1]
             jobs = [
@@ -85,5 +86,6 @@ def verify():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("local-page-check.json"))
+    parser.add_argument("--tiled", action="store_true")
     args = parser.parse_args()
-    args.out.write_text(json.dumps(verify(), indent=2) + "\n")
+    args.out.write_text(json.dumps(verify(args.tiled), indent=2) + "\n")
